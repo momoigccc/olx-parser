@@ -6,23 +6,23 @@
 <title>OLX Радар</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  /* ── Fonts ── */
   @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
 
-  /* ── CSS Variables — auto-adapt to Telegram theme ── */
   :root {
-    --bg:         var(--tg-theme-bg-color,         #0f1117);
-    --bg2:        var(--tg-theme-secondary-bg-color,#181c27);
-    --text:       var(--tg-theme-text-color,        #e8eaf0);
-    --hint:       var(--tg-theme-hint-color,        #6b7280);
-    --accent:     var(--tg-theme-button-color,      #3b82f6);
-    --accent-txt: var(--tg-theme-button-text-color, #ffffff);
-    --border:     rgba(255,255,255,0.07);
-    --card:       rgba(255,255,255,0.04);
-    --glow:       rgba(59,130,246,0.18);
-    --red:        #ef4444;
-    --green:      #22c55e;
-    --radius:     14px;
+    --bg:      #09090f;
+    --bg2:     #0e0d1a;
+    --text:    #e2e0f4;
+    --hint:    #6b6a8a;
+    --a1:      #7c5cfc;
+    --a2:      #3b82f6;
+    --a3:      #00d4ff;
+    --border:  rgba(124,92,252,0.18);
+    --card:    rgba(124,92,252,0.07);
+    --glow1:   rgba(124,92,252,0.28);
+    --glow2:   rgba(0,212,255,0.18);
+    --red:     #f87171;
+    --green:   #34d399;
+    --radius:  14px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -32,24 +32,38 @@
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 100px;
+    padding-bottom: 110px;
     overflow-x: hidden;
   }
 
+  /* ── Neon grid background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,92,252,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,252,0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body > * { position: relative; z-index: 1; }
+
   /* ── Header ── */
   .header {
-    padding: 20px 20px 0;
+    padding: 22px 20px 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
   .header-icon {
-    width: 42px; height: 42px;
-    background: linear-gradient(135deg, var(--accent), #6366f1);
-    border-radius: 12px;
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-    box-shadow: 0 4px 16px var(--glow);
+    font-size: 22px;
+    box-shadow: 0 0 20px var(--glow1), 0 0 40px rgba(124,92,252,0.12);
     flex-shrink: 0;
   }
   .header-title {
@@ -57,50 +71,41 @@
     font-size: 17px;
     font-weight: 700;
     letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #b490ff, #60a5fa, #22d3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
-  .header-sub {
-    font-size: 12px;
-    color: var(--hint);
-    margin-top: 2px;
-  }
+  .header-sub { font-size: 12px; color: var(--hint); margin-top: 3px; }
 
-  /* ── Steps indicator ── */
-  .steps {
-    display: flex;
-    gap: 6px;
-    padding: 18px 20px 0;
-  }
+  /* ── Steps ── */
+  .steps { display: flex; gap: 6px; padding: 18px 20px 0; }
   .step-dot {
-    height: 3px;
-    border-radius: 2px;
-    background: var(--border);
-    flex: 1;
-    transition: background .3s;
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.06);
+    flex: 1; transition: background .3s;
   }
-  .step-dot.active  { background: var(--accent); }
-  .step-dot.done    { background: rgba(59,130,246,0.4); }
+  .step-dot.active { background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .step-dot.done   { background: rgba(124,92,252,0.35); }
 
   /* ── Section label ── */
   .section-label {
     font-family: 'Unbounded', sans-serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.8px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--hint);
     padding: 22px 20px 10px;
   }
+  .section-label span { color: var(--a1); }
 
   /* ── Category tabs ── */
-  .tab-row {
-    display: flex;
-    gap: 10px;
-    padding: 0 20px;
-  }
+  .tab-row { display: flex; gap: 10px; padding: 0 20px; }
   .tab {
     flex: 1;
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 14px 10px;
     text-align: center;
@@ -109,231 +114,260 @@
     user-select: none;
   }
   .tab .tab-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
-  .tab .tab-name  { font-size: 13px; font-weight: 600; }
+  .tab .tab-name  { font-size: 13px; font-weight: 600; color: var(--hint); }
   .tab.selected {
-    background: rgba(59,130,246,0.12);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--glow);
+    background: rgba(124,92,252,0.13);
+    border-color: var(--a1);
+    box-shadow: 0 0 0 3px var(--glow1), inset 0 0 12px rgba(124,92,252,0.08);
   }
+  .tab.selected .tab-name { color: #b490ff; }
 
   /* ── Brand pills ── */
-  .brand-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0 20px;
-  }
+  .brand-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px; }
   .brand-pill {
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 50px;
-    padding: 9px 16px;
+    padding: 9px 18px;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
     transition: all .2s;
     user-select: none;
     white-space: nowrap;
+    color: var(--hint);
   }
   .brand-pill.selected {
-    background: rgba(59,130,246,0.12);
-    border-color: var(--accent);
-    color: var(--accent);
+    background: rgba(124,92,252,0.15);
+    border-color: var(--a1);
+    color: #b490ff;
+    box-shadow: 0 0 10px var(--glow1);
   }
 
-  /* ── Model checkboxes ── */
-  .models-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 0 20px;
-  }
-  .model-item {
+  /* ── Search box ── */
+  .search-box-wrap { padding: 0 20px; margin-bottom: 10px; }
+  .search-box {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: all .2s;
+  }
+  .search-box:focus-within {
+    border-color: var(--a1);
+    box-shadow: 0 0 0 3px var(--glow1), 0 0 16px rgba(124,92,252,0.12);
+  }
+  .search-icon { color: var(--hint); font-size: 15px; flex-shrink: 0; }
+  .search-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 14px; font-family: 'Inter', sans-serif;
+    color: var(--text); caret-color: var(--a1);
+  }
+  .search-input::placeholder { color: var(--hint); }
+  .search-clear {
+    display: none;
+    background: rgba(124,92,252,0.12);
+    border: none; border-radius: 50%;
+    width: 22px; height: 22px;
+    color: var(--hint); font-size: 14px; cursor: pointer;
+    align-items: center; justify-content: center;
+    flex-shrink: 0; padding: 0; transition: background .15s;
+  }
+  .search-clear.visible { display: flex; }
+
+  /* ── Models grid ── */
+  .models-grid {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 0 20px;
+    max-height: 340px; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .models-grid::-webkit-scrollbar { width: 3px; }
+  .models-grid::-webkit-scrollbar-thumb { background: rgba(124,92,252,0.4); border-radius: 2px; }
+
+  .model-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 13px 14px;
-    cursor: pointer;
-    transition: all .2s;
-    user-select: none;
+    cursor: pointer; transition: all .2s; user-select: none;
   }
   .model-item:active { transform: scale(0.98); }
   .model-item.checked {
-    background: rgba(59,130,246,0.1);
-    border-color: var(--accent);
+    background: rgba(124,92,252,0.1);
+    border-color: var(--a1);
+    box-shadow: 0 0 8px rgba(124,92,252,0.15);
   }
+  .model-item.hidden { display: none; }
   .model-checkbox {
-    width: 22px; height: 22px;
-    border-radius: 6px;
-    border: 2px solid var(--hint);
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid rgba(124,92,252,0.35);
     display: flex; align-items: center; justify-content: center;
-    transition: all .2s;
-    flex-shrink: 0;
+    transition: all .2s; flex-shrink: 0;
   }
   .model-item.checked .model-checkbox {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    border-color: var(--a1);
+    box-shadow: 0 0 8px var(--glow1);
   }
   .model-checkbox svg { display: none; }
   .model-item.checked .model-checkbox svg { display: block; }
   .model-name { font-size: 14px; font-weight: 500; flex: 1; }
 
-  /* ── Free limit badge ── */
-  .limit-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(234,179,8,0.1);
-    border: 1px solid rgba(234,179,8,0.25);
-    border-radius: 10px;
-    padding: 10px 14px;
-    margin: 0 20px;
-    font-size: 12px;
-    color: #fbbf24;
-  }
-  .limit-badge.ok  { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.2); color: #4ade80; }
-  .limit-badge.bad { background: rgba(239,68,68,0.08);  border-color: rgba(239,68,68,0.2);  color: #f87171; }
+  .no-results { display: none; padding: 16px 20px; color: var(--hint); font-size: 13px; text-align: center; }
+  .no-results.show { display: block; }
 
-  /* ── Price / time inputs ── */
-  .input-row {
-    display: flex;
-    gap: 10px;
-    padding: 0 20px;
+  /* ── Chips ── */
+  .selected-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 4px; }
+  .chip {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(124,92,252,0.15);
+    border: 1px solid rgba(124,92,252,0.4);
+    border-radius: 50px; padding: 5px 10px 5px 11px;
+    font-size: 12px; font-weight: 500; color: #c4aeff;
+    cursor: pointer; user-select: none; transition: all .15s;
+    animation: chipIn .2s ease both;
   }
-  .input-group {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  @keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+  .chip-x { font-size: 14px; line-height: 1; opacity: 0.6; }
+
+  /* ── Limit badge ── */
+  .limit-badge {
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 10px; padding: 10px 14px;
+    margin: 0 20px; font-size: 12px;
   }
+  .limit-badge.ok  { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); color: #6ee7b7; }
+  .limit-badge.bad { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: #fca5a5; }
+  .limit-badge.warn { background: rgba(124,92,252,0.08); border: 1px solid rgba(124,92,252,0.2); color: #b490ff; }
+
+  /* ── Price inputs ── */
+  .input-row { display: flex; gap: 10px; padding: 0 20px; }
+  .input-group { flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .input-group label {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--hint);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
+    font-size: 11px; font-weight: 600; color: var(--hint);
+    text-transform: uppercase; letter-spacing: 0.6px;
   }
   .input-group input {
     width: 100%;
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 15px;
-    font-family: 'Inter', sans-serif;
-    color: var(--text);
-    outline: none;
-    transition: border-color .2s;
+    padding: 12px 14px; font-size: 15px;
+    font-family: 'Inter', sans-serif; color: var(--text);
+    outline: none; transition: all .2s;
   }
-  .input-group input:focus { border-color: var(--accent); }
+  .input-group input:focus {
+    border-color: var(--a1);
+    box-shadow: 0 0 0 3px var(--glow1);
+  }
   .input-group input::placeholder { color: var(--hint); }
 
-  /* ── Freshness selector ── */
-  .fresh-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 0 20px;
+  /* ════════════════════════════════════════
+     FRESHNESS SLIDER  (0 – 24h)
+  ════════════════════════════════════════ */
+  .fresh-section { padding: 0 20px; }
+  .fresh-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 14px;
   }
-  .fresh-item {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px;
+  .fresh-hint { font-size: 12px; color: var(--hint); line-height: 1.5; }
+  .fresh-value-wrap { text-align: right; }
+  .fresh-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px; font-weight: 700;
+    background: linear-gradient(90deg, var(--a1), var(--a3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .fresh-value-sub { font-size: 11px; color: var(--hint); margin-top: 1px; }
+
+  /* Custom range */
+  .fresh-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%; height: 5px;
+    border-radius: 3px;
+    background: rgba(124,92,252,0.2);
+    outline: none;
     cursor: pointer;
-    transition: all .2s;
-    user-select: none;
-    text-align: center;
+    margin-bottom: 6px;
   }
-  .fresh-item .fresh-icon { font-size: 20px; margin-bottom: 4px; }
-  .fresh-item .fresh-label { font-size: 12px; font-weight: 600; }
-  .fresh-item .fresh-sub   { font-size: 11px; color: var(--hint); margin-top: 2px; }
-  .fresh-item.selected {
-    background: rgba(59,130,246,0.1);
-    border-color: var(--accent);
+  .fresh-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow: 0 0 10px var(--glow1), 0 0 20px rgba(124,92,252,0.2);
+    cursor: pointer;
+  }
+  .fresh-slider::-moz-range-thumb {
+    width: 24px; height: 24px; border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow: 0 0 10px var(--glow1);
+    cursor: pointer;
+  }
+  .fresh-ticks {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--hint);
+    padding: 0 2px;
   }
 
   /* ── Error text ── */
-  .error-msg {
-    color: var(--red);
-    font-size: 12px;
-    padding: 6px 20px 0;
-    display: none;
-  }
+  .error-msg { color: var(--red); font-size: 12px; padding: 6px 20px 0; display: none; }
   .error-msg.show { display: block; }
-
-  /* ── Bottom action bar ── */
-  .bottom-bar {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 70%, transparent);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .launch-btn {
-    width: 100%;
-    background: linear-gradient(135deg, var(--accent), #6366f1);
-    border: none;
-    border-radius: var(--radius);
-    padding: 17px;
-    font-family: 'Unbounded', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-    cursor: pointer;
-    transition: all .2s;
-    box-shadow: 0 4px 20px var(--glow);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    letter-spacing: 0.2px;
-  }
-  .launch-btn:active { transform: scale(0.97); opacity: 0.9; }
-  .launch-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-
-  /* ── Spinner ── */
-  .spinner {
-    width: 18px; height: 18px;
-    border: 2.5px solid rgba(255,255,255,0.3);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin .7s linear infinite;
-    display: none;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── Fade-in animation ── */
-  .fade-in {
-    animation: fadeIn 0.35s ease both;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
 
   /* ── Summary card ── */
   .summary-card {
     background: var(--card);
-    border: 1px solid var(--border);
+    border: 1px solid rgba(124,92,252,0.2);
     border-radius: var(--radius);
     padding: 14px 16px;
     margin: 0 20px;
-    font-size: 13px;
-    line-height: 1.7;
-    display: none;
+    font-size: 13px; line-height: 1.8; display: none;
   }
-  .summary-card.show { display: block; }
-  .summary-card b { color: var(--accent); }
+  .summary-card.show { display: block; box-shadow: 0 0 16px rgba(124,92,252,0.1); }
+  .summary-card b { color: #b490ff; }
+
+  /* ── Bottom bar ── */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 65%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .launch-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--a1) 0%, var(--a2) 60%, var(--a3) 100%);
+    border: none; border-radius: var(--radius); padding: 17px;
+    font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 700; color: #fff;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 24px var(--glow1), 0 2px 8px rgba(0,212,255,0.15);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    letter-spacing: 0.3px;
+  }
+  .launch-btn:active  { transform: scale(0.97); opacity: 0.9; }
+  .launch-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .fade-in { animation: fadeIn 0.3s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 </style>
 </head>
 <body>
 
-<!-- Header -->
 <div class="header">
   <div class="header-icon">📡</div>
   <div>
@@ -342,7 +376,6 @@
   </div>
 </div>
 
-<!-- Steps -->
 <div class="steps">
   <div class="step-dot active" id="s1"></div>
   <div class="step-dot" id="s2"></div>
@@ -350,7 +383,6 @@
   <div class="step-dot" id="s4"></div>
 </div>
 
-<!-- STEP 1: Category -->
 <div class="section-label">1 · Категорія техніки</div>
 <div class="tab-row">
   <div class="tab selected" onclick="selectCategory('iphone', this)">
@@ -363,21 +395,37 @@
   </div>
 </div>
 
-<!-- STEP 2: Brand -->
 <div class="section-label">2 · Бренд</div>
 <div class="brand-row" id="brand-row"></div>
 
-<!-- STEP 3: Models -->
-<div class="section-label">3 · Моделі <span id="sel-count" style="color:var(--accent);font-size:13px;text-transform:none;letter-spacing:0;font-weight:700"></span></div>
+<div class="section-label">
+  3 · Моделі <span id="sel-count"></span>
+</div>
 <div class="limit-badge ok" id="limit-badge">
   <span>✅</span>
   <span id="limit-text">Виберіть до 2 моделей (безкоштовний план)</span>
 </div>
 <div style="height:8px"></div>
-<div class="models-grid" id="models-grid"></div>
+
+<div class="selected-chips" id="selected-chips"></div>
+<div style="height:6px"></div>
+
+<div class="search-box-wrap" id="search-box-wrap" style="display:none">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="model-search" type="text"
+      placeholder="Пошук моделі..." autocomplete="off" autocorrect="off" spellcheck="false"
+      oninput="filterModels(this.value)">
+    <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<div class="models-grid" id="models-grid">
+  <div style="padding:14px 20px;color:var(--hint);font-size:13px">← Виберіть бренд вище</div>
+</div>
+<div class="no-results" id="no-results">😔 Нічого не знайдено. Спробуйте інший запит.</div>
 <div class="error-msg" id="model-error">⚠️ Безкоштовний план: максимум 2 моделі</div>
 
-<!-- STEP 4: Price & freshness -->
 <div class="section-label">4 · Ціна та свіжість</div>
 <div class="input-row">
   <div class="input-group">
@@ -391,128 +439,215 @@
 </div>
 <div class="error-msg" id="price-error">⚠️ Вкажіть коректний діапазон цін</div>
 
-<div class="section-label" style="padding-top:16px">Свіжість оголошень</div>
-<div class="fresh-grid">
-  <div class="fresh-item" onclick="selectFresh(20, this)">
-    <div class="fresh-icon">⚡️</div>
-    <div class="fresh-label">20 хвилин</div>
-    <div class="fresh-sub">Тільки нові</div>
+<div class="section-label" style="padding-top:18px">Свіжість оголошень</div>
+<div class="fresh-section">
+  <div class="fresh-header">
+    <div class="fresh-hint">
+      Радар бачитиме тільки оголошення,<br>
+      опубліковані за вказаний період
+    </div>
+    <div class="fresh-value-wrap">
+      <div class="fresh-value" id="fresh-display">40 хв</div>
+      <div class="fresh-value-sub" id="fresh-sub">оптимально</div>
+    </div>
   </div>
-  <div class="fresh-item selected" onclick="selectFresh(40, this)">
-    <div class="fresh-icon">🕐</div>
-    <div class="fresh-label">40 хвилин</div>
-    <div class="fresh-sub">Оптимально</div>
-  </div>
-  <div class="fresh-item" onclick="selectFresh(60, this)">
-    <div class="fresh-icon">🕑</div>
-    <div class="fresh-label">1 година</div>
-    <div class="fresh-sub">Ширше охоплення</div>
-  </div>
-  <div class="fresh-item" onclick="selectFresh(1440, this)">
-    <div class="fresh-icon">📅</div>
-    <div class="fresh-label">Доба</div>
-    <div class="fresh-sub">Максимум</div>
+  <input type="range" class="fresh-slider" id="fresh-slider"
+    min="0" max="30" step="1" value="4" oninput="onSlider(this.value)">
+  <div class="fresh-ticks">
+    <span>0 хв</span><span>1 год</span><span>3 год</span><span>6 год</span>
+    <span>12 год</span><span>24 год</span>
   </div>
 </div>
 
-<!-- Summary -->
-<div class="section-label" style="padding-top:16px">Підсумок</div>
+<div class="section-label" style="padding-top:18px">Підсумок</div>
 <div class="summary-card" id="summary-card"></div>
-
 <div style="height:16px"></div>
 
-<!-- Bottom bar -->
 <div class="bottom-bar">
   <button class="launch-btn" id="launch-btn" onclick="launch()">
     <div class="spinner" id="spinner"></div>
-    <span id="btn-text">🚀&nbsp;&nbsp;Запустити радар</span>
+    <span id="btn-text">🚀&nbsp;&nbsp;Активувати радар</span>
   </button>
 </div>
 
 <script>
-// ═══════════════════════════════════════════════
-//  Telegram WebApp init
-// ═══════════════════════════════════════════════
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-// ═══════════════════════════════════════════════
-//  Categories data (mirrors categories.json)
-// ═══════════════════════════════════════════════
+/* ── Slider mapping: 31 steps → minutes ── */
+const SLIDER_STEPS = [
+  0,5,10,15,20,25,30,35,40,45,50,55,
+  60,75,90,120,150,180,240,300,360,
+  420,480,540,600,660,720,840,960,1080,1440
+];
+
+function sliderToMins(v) { return SLIDER_STEPS[parseInt(v)] || 40; }
+
+function fmtMins(m) {
+  if (m === 0)    return { val: "0 хв",    sub: "тільки щойно" };
+  if (m < 60)     return { val: `${m} хв`, sub: m <= 20 ? "тільки нові" : m <= 40 ? "оптимально" : "широко" };
+  if (m < 1440)   return { val: `${m/60 % 1 === 0 ? m/60 : (m/60).toFixed(1)} год`, sub: m <= 180 ? "ширше охоплення" : "максимальне охоплення" };
+  return { val: "24 год", sub: "максимум (доба)" };
+}
+
+function onSlider(v) {
+  const m = sliderToMins(v);
+  state.timeWindow = m;
+  const f = fmtMins(m);
+  document.getElementById("fresh-display").textContent = f.val;
+  document.getElementById("fresh-sub").textContent     = f.sub;
+
+  /* gradient fill on track */
+  const pct = (parseInt(v) / 30) * 100;
+  document.getElementById("fresh-slider").style.background =
+    `linear-gradient(90deg, #7c5cfc ${pct}%, rgba(124,92,252,0.2) ${pct}%)`;
+  updateSummary();
+}
+
+/* init slider */
+onSlider(4); /* default = index 4 = 20 min */
+state = { categoryId:"iphone", brandId:null, models:new Set(), timeWindow:20 };
+onSlider(8); /* reset to 40 min default */
+
+/* ═══════════════════════════════════════════
+   CATEGORIES
+═══════════════════════════════════════════ */
 const CATEGORIES = {
   iphone: {
     label: "📱 Телефони",
     brands: {
-      apple:   { label: "🍏 Apple",        models: ["iPhone 6","iPhone 6 plus","iPhone 7","iPhone 7 plus","iPhone 8","iPhone 8 plus","iPhone X","iPhone XR","iPhone XS","iPhone 11","iPhone 12","iPhone 12 Pro","iPhone 13 Pro","iPhone 14 Pro","iPhone 15 Pro","iPhone 16 Pro Max"] },
-      samsung: { label: "📱 Samsung",      models: ["Galaxy S21","Galaxy S22","Galaxy S23","Galaxy S24 Ultra","A54","A55"] },
-      xiaomi:  { label: "🍊 Xiaomi/Redmi", models: ["Note 12","Note 13","Mi 13","Mi 14","Redmi 12"] },
+      apple: {
+        label: "🍏 Apple",
+        models: [
+          "iPhone 8","iPhone 8 Plus",
+          "iPhone X",
+          "iPhone XR","iPhone XS","iPhone XS Max",
+          "iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max",
+          "iPhone 12","iPhone 12 Mini","iPhone 12 Pro","iPhone 12 Pro Max",
+          "iPhone 13","iPhone 13 Mini","iPhone 13 Pro","iPhone 13 Pro Max",
+          "iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max",
+          "iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max",
+          "iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max",
+          "iPhone 17","iPhone 17 Plus","iPhone 17 Pro","iPhone 17 Pro Max",
+        ]
+      },
+      samsung: {
+        label: "📱 Samsung",
+        models: [
+          "Galaxy S21","Galaxy S21 Plus","Galaxy S21 Ultra",
+          "Galaxy S22","Galaxy S22 Plus","Galaxy S22 Ultra",
+          "Galaxy S23","Galaxy S23 Plus","Galaxy S23 Ultra",
+          "Galaxy S24","Galaxy S24 Plus","Galaxy S24 Ultra",
+          "Galaxy S25","Galaxy S25 Plus","Galaxy S25 Ultra",
+          "Galaxy A14","Galaxy A34","Galaxy A54","Galaxy A55","Galaxy A35","Galaxy A25",
+          "Galaxy Z Flip 5","Galaxy Z Flip 6",
+          "Galaxy Z Fold 5","Galaxy Z Fold 6",
+        ]
+      },
+      xiaomi: {
+        label: "🍊 Xiaomi / Redmi",
+        models: [
+          "Xiaomi 13","Xiaomi 13 Pro","Xiaomi 13 Ultra",
+          "Xiaomi 14","Xiaomi 14 Pro","Xiaomi 14 Ultra",
+          "Xiaomi 15","Xiaomi 15 Pro",
+          "Redmi Note 12","Redmi Note 12 Pro","Redmi Note 12 Pro+",
+          "Redmi Note 13","Redmi Note 13 Pro","Redmi Note 13 Pro+",
+          "Redmi Note 14","Redmi Note 14 Pro",
+          "Redmi 12","Redmi 13",
+          "POCO X5 Pro","POCO X6 Pro","POCO F5","POCO F6",
+        ]
+      }
     }
   },
   laptop: {
     label: "💻 Ноутбуки",
     brands: {
-      apple_mac: { label: "🍏 MacBook", models: ["MacBook Air M1","MacBook Air M2","MacBook Pro M1","MacBook Pro M2","MacBook Pro 2019","MacBook Air 2017"] },
-      asus:      { label: "💻 ASUS",    models: ["TUF Gaming","ROG Strix","ZenBook","Vivobook"] },
-      lenovo:    { label: "💻 Lenovo",  models: ["ThinkPad","Legion","IdeaPad","Yoga"] },
+      apple_mac: {
+        label: "🍏 MacBook",
+        models: [
+          "MacBook Air M1","MacBook Air M2","MacBook Air M3",
+          "MacBook Air 2017","MacBook Air 2019","MacBook Air 2020",
+          "MacBook Pro 13 M1","MacBook Pro 13 M2",
+          "MacBook Pro 14 M1 Pro","MacBook Pro 14 M2 Pro","MacBook Pro 14 M3 Pro",
+          "MacBook Pro 14 M3 Max","MacBook Pro 14 M4 Pro",
+          "MacBook Pro 16 M1 Pro","MacBook Pro 16 M1 Max",
+          "MacBook Pro 16 M2 Pro","MacBook Pro 16 M2 Max",
+          "MacBook Pro 16 M3 Pro","MacBook Pro 16 M3 Max",
+          "MacBook Pro 16 M4 Pro",
+          "MacBook Pro 2019","MacBook Pro 2020",
+        ]
+      },
+      asus: {
+        label: "💻 ASUS",
+        models: [
+          "ROG Strix G15","ROG Strix G16","ROG Strix Scar 15","ROG Strix Scar 16",
+          "ROG Zephyrus G14","ROG Zephyrus G16",
+          "TUF Gaming A15","TUF Gaming A16","TUF Gaming F15","TUF Gaming F17",
+          "ZenBook 14","ZenBook 14 OLED","ZenBook Pro 15",
+          "Vivobook 15","Vivobook 15 OLED","Vivobook Pro 15","Vivobook S 15",
+          "ExpertBook B9","ExpertBook B1",
+        ]
+      },
+      lenovo: {
+        label: "💻 Lenovo",
+        models: [
+          "ThinkPad X1 Carbon","ThinkPad X1 Yoga",
+          "ThinkPad T14","ThinkPad T14s","ThinkPad T16",
+          "ThinkPad E14","ThinkPad E15",
+          "Legion 5 Gen 7","Legion 5 Gen 8","Legion 5 Gen 9",
+          "Legion 5 Pro Gen 7","Legion 5 Pro Gen 8",
+          "Legion 7 Gen 7","Legion 7 Gen 8","Legion Slim 5",
+          "IdeaPad 3","IdeaPad 5","IdeaPad 5 Pro","IdeaPad Gaming 3",
+          "Yoga 7","Yoga 9i","Yoga Slim 7",
+          "LOQ 15","LOQ 16",
+        ]
+      }
     }
   }
 };
 
-// ═══════════════════════════════════════════════
-//  State
-// ═══════════════════════════════════════════════
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
 const FREE_LIMIT = 2;
-let state = {
-  categoryId:  "iphone",
-  brandId:     null,
-  models:      new Set(),
-  priceMin:    0,
-  priceMax:    999999,
-  timeWindow:  40,
-};
+let state = { categoryId:"iphone", brandId:null, models:new Set(), timeWindow:40 };
 
-// ═══════════════════════════════════════════════
-//  Render brands
-// ═══════════════════════════════════════════════
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
 function renderBrands() {
-  const row    = document.getElementById("brand-row");
+  const row = document.getElementById("brand-row");
   const brands = CATEGORIES[state.categoryId].brands;
   row.innerHTML = "";
   state.brandId = null;
   state.models.clear();
-
-  Object.entries(brands).forEach(([id, b], idx) => {
+  Object.entries(brands).forEach(([id,b],idx) => {
     const pill = document.createElement("div");
     pill.className = "brand-pill fade-in";
-    pill.style.animationDelay = `${idx * 0.05}s`;
+    pill.style.animationDelay = `${idx*0.05}s`;
     pill.textContent = b.label;
     pill.onclick = () => selectBrand(id, pill);
     row.appendChild(pill);
   });
-
-  renderModels();
-  updateSteps();
+  clearSearch();
+  document.getElementById("search-box-wrap").style.display="none";
+  document.getElementById("models-grid").innerHTML =
+    `<div style="padding:14px 20px;color:var(--hint);font-size:13px">← Виберіть бренд вище</div>`;
+  updateChips(); updateSelCount(); updateSteps(); updateSummary();
 }
 
-// ═══════════════════════════════════════════════
-//  Render models
-// ═══════════════════════════════════════════════
 function renderModels() {
   const grid = document.getElementById("models-grid");
+  const wrap = document.getElementById("search-box-wrap");
   grid.innerHTML = "";
-
-  if (!state.brandId) {
-    grid.innerHTML = `<div style="padding:14px 20px;color:var(--hint);font-size:13px">← Виберіть бренд вище</div>`;
-    updateSummary();
-    return;
-  }
-
+  if (!state.brandId) { wrap.style.display="none"; return; }
+  wrap.style.display="block";
   const models = CATEGORIES[state.categoryId].brands[state.brandId].models;
-  models.forEach((m, idx) => {
+  models.forEach((m,idx) => {
     const item = document.createElement("div");
-    item.className = "model-item fade-in" + (state.models.has(m) ? " checked" : "");
-    item.style.animationDelay = `${idx * 0.04}s`;
+    item.className = "model-item fade-in" + (state.models.has(m)?" checked":"");
+    item.style.animationDelay = `${idx*0.02}s`;
     item.dataset.model = m;
     item.innerHTML = `
       <div class="model-checkbox">
@@ -520,182 +655,162 @@ function renderModels() {
           <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <span class="model-name">${m}</span>
-    `;
+      <span class="model-name">${m}</span>`;
     item.onclick = () => toggleModel(m, item);
     grid.appendChild(item);
   });
-
-  updateSelCount();
-  updateSummary();
+  const q = document.getElementById("model-search").value;
+  if (q) applyFilter(q);
+  updateSelCount(); updateSummary();
 }
 
-// ═══════════════════════════════════════════════
-//  Selectors
-// ═══════════════════════════════════════════════
+/* ═══════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════ */
+function filterModels(q) {
+  document.getElementById("search-clear").classList.toggle("visible", q.length>0);
+  applyFilter(q);
+}
+function applyFilter(q) {
+  const query = q.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll("#models-grid .model-item").forEach(item => {
+    const match = !query || item.dataset.model.toLowerCase().includes(query);
+    item.classList.toggle("hidden", !match);
+    if (match) shown++;
+  });
+  document.getElementById("no-results").classList.toggle("show", shown===0 && query.length>0);
+}
+function clearSearch() {
+  document.getElementById("model-search").value = "";
+  document.getElementById("search-clear").classList.remove("visible");
+  applyFilter("");
+}
+
+/* ═══════════════════════════════════════════
+   SELECTORS
+═══════════════════════════════════════════ */
 function selectCategory(id, el) {
   state.categoryId = id;
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("selected"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("selected"));
   el.classList.add("selected");
   renderBrands();
   tg.HapticFeedback.selectionChanged();
 }
-
 function selectBrand(id, el) {
   state.brandId = id;
   state.models.clear();
-  document.querySelectorAll(".brand-pill").forEach(p => p.classList.remove("selected"));
+  clearSearch();
+  document.querySelectorAll(".brand-pill").forEach(p=>p.classList.remove("selected"));
   el.classList.add("selected");
-  renderModels();
-  updateSteps();
+  renderModels(); updateChips(); updateSteps();
   tg.HapticFeedback.selectionChanged();
 }
-
 function toggleModel(name, el) {
   const err = document.getElementById("model-error");
   if (state.models.has(name)) {
-    state.models.delete(name);
-    el.classList.remove("checked");
+    state.models.delete(name); el.classList.remove("checked");
   } else {
     if (state.models.size >= FREE_LIMIT) {
-      err.classList.add("show");
-      tg.HapticFeedback.notificationOccurred("error");
-      setTimeout(() => err.classList.remove("show"), 2500);
-      return;
+      err.classList.add("show"); tg.HapticFeedback.notificationOccurred("error");
+      setTimeout(()=>err.classList.remove("show"), 2500); return;
     }
-    state.models.add(name);
-    el.classList.add("checked");
+    state.models.add(name); el.classList.add("checked");
   }
   err.classList.remove("show");
-  updateSelCount();
-  updateSummary();
-  updateSteps();
+  updateChips(); updateSelCount(); updateSummary(); updateSteps();
+  tg.HapticFeedback.selectionChanged();
+}
+function removeModel(name) {
+  state.models.delete(name);
+  document.querySelectorAll("#models-grid .model-item").forEach(item=>{
+    if (item.dataset.model===name) item.classList.remove("checked");
+  });
+  updateChips(); updateSelCount(); updateSummary(); updateSteps();
   tg.HapticFeedback.selectionChanged();
 }
 
-function selectFresh(mins, el) {
-  state.timeWindow = mins;
-  document.querySelectorAll(".fresh-item").forEach(i => i.classList.remove("selected"));
-  el.classList.add("selected");
-  updateSummary();
-  tg.HapticFeedback.selectionChanged();
+/* ═══════════════════════════════════════════
+   UI UPDATES
+═══════════════════════════════════════════ */
+function updateChips() {
+  const strip = document.getElementById("selected-chips");
+  strip.innerHTML = "";
+  state.models.forEach(name => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.innerHTML = `${name} <span class="chip-x" onclick="removeModel('${name.replace(/'/g,"\\'")}')">✕</span>`;
+    strip.appendChild(chip);
+  });
 }
-
-// ═══════════════════════════════════════════════
-//  UI updates
-// ═══════════════════════════════════════════════
 function updateSelCount() {
-  const n   = state.models.size;
-  const cnt = document.getElementById("sel-count");
+  const n = state.models.size;
+  document.getElementById("sel-count").textContent = n ? `· вибрано ${n}` : "";
+  document.getElementById("sel-count").style.cssText = "color:#b490ff;font-size:13px;text-transform:none;letter-spacing:0;font-weight:700;";
   const lim = document.getElementById("limit-badge");
   const txt = document.getElementById("limit-text");
-  cnt.textContent = n ? `· вибрано ${n}` : "";
-
-  if (n === 0) {
-    lim.className = "limit-badge ok";
-    txt.textContent = `Виберіть до ${FREE_LIMIT} моделей (безкоштовний план)`;
-  } else if (n < FREE_LIMIT) {
-    lim.className = "limit-badge ok";
-    txt.textContent = `✅ Вибрано ${n} з ${FREE_LIMIT} — можна ще ${FREE_LIMIT - n}`;
+  if (n===0) {
+    lim.className="limit-badge ok"; txt.textContent=`Виберіть до ${FREE_LIMIT} моделей (безкоштовний план)`;
+  } else if (n<FREE_LIMIT) {
+    lim.className="limit-badge ok"; txt.textContent=`✅ Вибрано ${n} з ${FREE_LIMIT} — можна ще ${FREE_LIMIT-n}`;
   } else {
-    lim.className = "limit-badge bad";
-    txt.textContent = `🔒 Ліміт ${FREE_LIMIT} моделей. Більше — у Premium`;
+    lim.className="limit-badge bad"; txt.textContent=`🔒 Ліміт ${FREE_LIMIT} моделей. Більше — у Premium`;
   }
 }
-
 function updateSteps() {
-  const step = state.models.size > 0 ? 4 : state.brandId ? 3 : state.categoryId ? 2 : 1;
-  for (let i = 1; i <= 4; i++) {
-    const d = document.getElementById(`s${i}`);
-    d.className = "step-dot" + (i < step ? " done" : i === step ? " active" : "");
+  const step = state.models.size>0?4:state.brandId?3:state.categoryId?2:1;
+  for (let i=1;i<=4;i++) {
+    const d=document.getElementById(`s${i}`);
+    d.className="step-dot"+(i<step?" done":i===step?" active":"");
   }
 }
-
 function updateSummary() {
   const card = document.getElementById("summary-card");
-  if (!state.brandId || state.models.size === 0) {
-    card.classList.remove("show");
-    return;
-  }
+  if (!state.brandId || state.models.size===0) { card.classList.remove("show"); return; }
   const brandLabel = CATEGORIES[state.categoryId].brands[state.brandId].label;
-  const modelList  = [...state.models].map(m => `• ${m}`).join("\n");
   const pMin = document.getElementById("price-min").value || 0;
   const pMax = document.getElementById("price-max").value || 999999;
-  const fw   = state.timeWindow >= 1440 ? "24 год" : `${state.timeWindow} хв`;
-
+  const f = fmtMins(state.timeWindow);
   card.classList.add("show");
   card.innerHTML = `
     <b>${brandLabel}</b><br>
-    ${[...state.models].map(m => `&nbsp;·&nbsp;${m}`).join("<br>")}<br><br>
+    ${[...state.models].map(m=>`&nbsp;·&nbsp;${m}`).join("<br>")}<br><br>
     💰 <b>${Number(pMin).toLocaleString("uk")} – ${Number(pMax).toLocaleString("uk")} грн</b><br>
-    ⏱ Свіжість: <b>${fw}</b>
+    ⏱ Свіжість: <b>${f.val}</b>
   `;
 }
-
-// Live summary on price input
 document.getElementById("price-min").addEventListener("input", updateSummary);
 document.getElementById("price-max").addEventListener("input", updateSummary);
 
-// ═══════════════════════════════════════════════
-//  Validate & Launch
-// ═══════════════════════════════════════════════
+/* ═══════════════════════════════════════════
+   LAUNCH
+═══════════════════════════════════════════ */
 function launch() {
-  const priceErr = document.getElementById("price-error");
-  priceErr.classList.remove("show");
-
-  if (!state.brandId) {
-    tg.HapticFeedback.notificationOccurred("error");
-    tg.showAlert("Спочатку оберіть бренд.");
-    return;
-  }
-  if (state.models.size === 0) {
-    tg.HapticFeedback.notificationOccurred("error");
-    tg.showAlert("Виберіть хоча б одну модель.");
-    return;
-  }
-
-  const pMin = parseInt(document.getElementById("price-min").value) || 0;
-  const pMax = parseInt(document.getElementById("price-max").value) || 999999;
-
-  if (pMax <= pMin) {
-    priceErr.classList.add("show");
-    tg.HapticFeedback.notificationOccurred("error");
-    return;
-  }
-
-  // Spinner on
-  const btn     = document.getElementById("launch-btn");
-  const spinner = document.getElementById("spinner");
-  const btnTxt  = document.getElementById("btn-text");
-  btn.disabled  = true;
-  spinner.style.display = "block";
-  btnTxt.textContent    = "Надсилаємо...";
-
+  document.getElementById("price-error").classList.remove("show");
+  if (!state.brandId) { tg.HapticFeedback.notificationOccurred("error"); tg.showAlert("Спочатку оберіть бренд."); return; }
+  if (state.models.size===0) { tg.HapticFeedback.notificationOccurred("error"); tg.showAlert("Виберіть хоча б одну модель."); return; }
+  const pMin = parseInt(document.getElementById("price-min").value)||0;
+  const pMax = parseInt(document.getElementById("price-max").value)||999999;
+  if (pMax<=pMin) { document.getElementById("price-error").classList.add("show"); tg.HapticFeedback.notificationOccurred("error"); return; }
+  const btn=document.getElementById("launch-btn"), spinner=document.getElementById("spinner"), btnTxt=document.getElementById("btn-text");
+  btn.disabled=true; spinner.style.display="block"; btnTxt.textContent="Запуск аналізу...";
   const payload = {
-    category_id:  state.categoryId,
-    brand_id:     state.brandId,
-    models:       [...state.models],
-    price_min:    pMin,
-    price_max:    pMax,
-    time_window:  state.timeWindow,
+    category_id:state.categoryId, brand_id:state.brandId,
+    models:[...state.models], price_min:pMin, price_max:pMax, time_window:state.timeWindow
   };
-
   try {
     tg.HapticFeedback.notificationOccurred("success");
     tg.sendData(JSON.stringify(payload));
-  } catch (e) {
-    btn.disabled = false;
-    spinner.style.display = "none";
-    btnTxt.textContent    = "🚀  Запустити радар";
+  } catch(e) {
+    btn.disabled=false; spinner.style.display="none"; btnTxt.textContent="🚀  Активувати радар";
     tg.showAlert("Помилка відправки. Спробуйте ще раз.");
   }
 }
 
-// ═══════════════════════════════════════════════
-//  Init
-// ═══════════════════════════════════════════════
+/* ── Init ── */
 renderBrands();
 updateSteps();
+onSlider(8); /* default 40 min */
 </script>
 </body>
 </html>
