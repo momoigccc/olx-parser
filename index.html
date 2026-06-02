@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OLX Радар</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* ── Fonts ── */
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  /* ── CSS Variables — auto-adapt to Telegram theme ── */
+  :root {
+    --bg:         var(--tg-theme-bg-color,         #0f1117);
+    --bg2:        var(--tg-theme-secondary-bg-color,#181c27);
+    --text:       var(--tg-theme-text-color,        #e8eaf0);
+    --hint:       var(--tg-theme-hint-color,        #6b7280);
+    --accent:     var(--tg-theme-button-color,      #3b82f6);
+    --accent-txt: var(--tg-theme-button-text-color, #ffffff);
+    --border:     rgba(255,255,255,0.07);
+    --card:       rgba(255,255,255,0.04);
+    --glow:       rgba(59,130,246,0.18);
+    --red:        #ef4444;
+    --green:      #22c55e;
+    --radius:     14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 16px var(--glow);
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--hint);
+    margin-top: 2px;
+  }
+
+  /* ── Steps indicator ── */
+  .steps {
+    display: flex;
+    gap: 6px;
+    padding: 18px 20px 0;
+  }
+  .step-dot {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    flex: 1;
+    transition: background .3s;
+  }
+  .step-dot.active  { background: var(--accent); }
+  .step-dot.done    { background: rgba(59,130,246,0.4); }
+
+  /* ── Section label ── */
+  .section-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--hint);
+    padding: 22px 20px 10px;
+  }
+
+  /* ── Category tabs ── */
+  .tab-row {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .tab {
+    flex: 1;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .tab .tab-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
+  .tab .tab-name  { font-size: 13px; font-weight: 600; }
+  .tab.selected {
+    background: rgba(59,130,246,0.12);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  /* ── Brand pills ── */
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 20px;
+  }
+  .brand-pill {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .brand-pill.selected {
+    background: rgba(59,130,246,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Model checkboxes ── */
+  .models-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 20px;
+  }
+  .model-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .model-item:active { transform: scale(0.98); }
+  .model-item.checked {
+    background: rgba(59,130,246,0.1);
+    border-color: var(--accent);
+  }
+  .model-checkbox {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--hint);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .model-item.checked .model-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .model-checkbox svg { display: none; }
+  .model-item.checked .model-checkbox svg { display: block; }
+  .model-name { font-size: 14px; font-weight: 500; flex: 1; }
+
+  /* ── Free limit badge ── */
+  .limit-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(234,179,8,0.1);
+    border: 1px solid rgba(234,179,8,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 20px;
+    font-size: 12px;
+    color: #fbbf24;
+  }
+  .limit-badge.ok  { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.2); color: #4ade80; }
+  .limit-badge.bad { background: rgba(239,68,68,0.08);  border-color: rgba(239,68,68,0.2);  color: #f87171; }
+
+  /* ── Price / time inputs ── */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .input-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--hint);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .input-group input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input:focus { border-color: var(--accent); }
+  .input-group input::placeholder { color: var(--hint); }
+
+  /* ── Freshness selector ── */
+  .fresh-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 20px;
+  }
+  .fresh-item {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+    text-align: center;
+  }
+  .fresh-item .fresh-icon { font-size: 20px; margin-bottom: 4px; }
+  .fresh-item .fresh-label { font-size: 12px; font-weight: 600; }
+  .fresh-item .fresh-sub   { font-size: 11px; color: var(--hint); margin-top: 2px; }
+  .fresh-item.selected {
+    background: rgba(59,130,246,0.1);
+    border-color: var(--accent);
+  }
+
+  /* ── Error text ── */
+  .error-msg {
+    color: var(--red);
+    font-size: 12px;
+    padding: 6px 20px 0;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ── Bottom action bar ── */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .launch-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    border: none;
+    border-radius: var(--radius);
+    padding: 17px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 4px 20px var(--glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 0.2px;
+  }
+  .launch-btn:active { transform: scale(0.97); opacity: 0.9; }
+  .launch-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── Spinner ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Fade-in animation ── */
+  .fade-in {
+    animation: fadeIn 0.35s ease both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Summary card ── */
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin: 0 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    display: none;
+  }
+  .summary-card.show { display: block; }
+  .summary-card b { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">📡</div>
+  <div>
+    <div class="header-title">OLX Радар</div>
+    <div class="header-sub">Налаштування моніторингу</div>
+  </div>
+</div>
+
+<!-- Steps -->
+<div class="steps">
+  <div class="step-dot active" id="s1"></div>
+  <div class="step-dot" id="s2"></div>
+  <div class="step-dot" id="s3"></div>
+  <div class="step-dot" id="s4"></div>
+</div>
+
+<!-- STEP 1: Category -->
+<div class="section-label">1 · Категорія техніки</div>
+<div class="tab-row">
+  <div class="tab selected" onclick="selectCategory('iphone', this)">
+    <span class="tab-emoji">📱</span>
+    <span class="tab-name">Телефони</span>
+  </div>
+  <div class="tab" onclick="selectCategory('laptop', this)">
+    <span class="tab-emoji">💻</span>
+    <span class="tab-name">Ноутбуки</span>
+  </div>
+</div>
+
+<!-- STEP 2: Brand -->
+<div class="section-label">2 · Бренд</div>
+<div class="brand-row" id="brand-row"></div>
+
+<!-- STEP 3: Models -->
+<div class="section-label">3 · Моделі <span id="sel-count" style="color:var(--accent);font-size:13px;text-transform:none;letter-spacing:0;font-weight:700"></span></div>
+<div class="limit-badge ok" id="limit-badge">
+  <span>✅</span>
+  <span id="limit-text">Виберіть до 2 моделей (безкоштовний план)</span>
+</div>
+<div style="height:8px"></div>
+<div class="models-grid" id="models-grid"></div>
+<div class="error-msg" id="model-error">⚠️ Безкоштовний план: максимум 2 моделі</div>
+
+<!-- STEP 4: Price & freshness -->
+<div class="section-label">4 · Ціна та свіжість</div>
+<div class="input-row">
+  <div class="input-group">
+    <label>Ціна від (грн)</label>
+    <input type="number" id="price-min" placeholder="0" inputmode="numeric">
+  </div>
+  <div class="input-group">
+    <label>Ціна до (грн)</label>
+    <input type="number" id="price-max" placeholder="999999" inputmode="numeric">
+  </div>
+</div>
+<div class="error-msg" id="price-error">⚠️ Вкажіть коректний діапазон цін</div>
+
+<div class="section-label" style="padding-top:16px">Свіжість оголошень</div>
+<div class="fresh-grid">
+  <div class="fresh-item" onclick="selectFresh(20, this)">
+    <div class="fresh-icon">⚡️</div>
+    <div class="fresh-label">20 хвилин</div>
+    <div class="fresh-sub">Тільки нові</div>
+  </div>
+  <div class="fresh-item selected" onclick="selectFresh(40, this)">
+    <div class="fresh-icon">🕐</div>
+    <div class="fresh-label">40 хвилин</div>
+    <div class="fresh-sub">Оптимально</div>
+  </div>
+  <div class="fresh-item" onclick="selectFresh(60, this)">
+    <div class="fresh-icon">🕑</div>
+    <div class="fresh-label">1 година</div>
+    <div class="fresh-sub">Ширше охоплення</div>
+  </div>
+  <div class="fresh-item" onclick="selectFresh(1440, this)">
+    <div class="fresh-icon">📅</div>
+    <div class="fresh-label">Доба</div>
+    <div class="fresh-sub">Максимум</div>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="section-label" style="padding-top:16px">Підсумок</div>
+<div class="summary-card" id="summary-card"></div>
+
+<div style="height:16px"></div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar">
+  <button class="launch-btn" id="launch-btn" onclick="launch()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btn-text">🚀&nbsp;&nbsp;Запустити радар</span>
+  </button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  Telegram WebApp init
+// ═══════════════════════════════════════════════
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+// ═══════════════════════════════════════════════
+//  Categories data (mirrors categories.json)
+// ═══════════════════════════════════════════════
+const CATEGORIES = {
+  iphone: {
+    label: "📱 Телефони",
+    brands: {
+      apple:   { label: "🍏 Apple",        models: ["iPhone 6","iPhone 6 plus","iPhone 7","iPhone 7 plus","iPhone 8","iPhone 8 plus","iPhone X","iPhone XR","iPhone XS","iPhone 11","iPhone 12","iPhone 12 Pro","iPhone 13 Pro","iPhone 14 Pro","iPhone 15 Pro","iPhone 16 Pro Max"] },
+      samsung: { label: "📱 Samsung",      models: ["Galaxy S21","Galaxy S22","Galaxy S23","Galaxy S24 Ultra","A54","A55"] },
+      xiaomi:  { label: "🍊 Xiaomi/Redmi", models: ["Note 12","Note 13","Mi 13","Mi 14","Redmi 12"] },
+    }
+  },
+  laptop: {
+    label: "💻 Ноутбуки",
+    brands: {
+      apple_mac: { label: "🍏 MacBook", models: ["MacBook Air M1","MacBook Air M2","MacBook Pro M1","MacBook Pro M2","MacBook Pro 2019","MacBook Air 2017"] },
+      asus:      { label: "💻 ASUS",    models: ["TUF Gaming","ROG Strix","ZenBook","Vivobook"] },
+      lenovo:    { label: "💻 Lenovo",  models: ["ThinkPad","Legion","IdeaPad","Yoga"] },
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════════
+const FREE_LIMIT = 2;
+let state = {
+  categoryId:  "iphone",
+  brandId:     null,
+  models:      new Set(),
+  priceMin:    0,
+  priceMax:    999999,
+  timeWindow:  40,
+};
+
+// ═══════════════════════════════════════════════
+//  Render brands
+// ═══════════════════════════════════════════════
+function renderBrands() {
+  const row    = document.getElementById("brand-row");
+  const brands = CATEGORIES[state.categoryId].brands;
+  row.innerHTML = "";
+  state.brandId = null;
+  state.models.clear();
+
+  Object.entries(brands).forEach(([id, b], idx) => {
+    const pill = document.createElement("div");
+    pill.className = "brand-pill fade-in";
+    pill.style.animationDelay = `${idx * 0.05}s`;
+    pill.textContent = b.label;
+    pill.onclick = () => selectBrand(id, pill);
+    row.appendChild(pill);
+  });
+
+  renderModels();
+  updateSteps();
+}
+
+// ═══════════════════════════════════════════════
+//  Render models
+// ═══════════════════════════════════════════════
+function renderModels() {
+  const grid = document.getElementById("models-grid");
+  grid.innerHTML = "";
+
+  if (!state.brandId) {
+    grid.innerHTML = `<div style="padding:14px 20px;color:var(--hint);font-size:13px">← Виберіть бренд вище</div>`;
+    updateSummary();
+    return;
+  }
+
+  const models = CATEGORIES[state.categoryId].brands[state.brandId].models;
+  models.forEach((m, idx) => {
+    const item = document.createElement("div");
+    item.className = "model-item fade-in" + (state.models.has(m) ? " checked" : "");
+    item.style.animationDelay = `${idx * 0.04}s`;
+    item.dataset.model = m;
+    item.innerHTML = `
+      <div class="model-checkbox">
+        <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+          <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="model-name">${m}</span>
+    `;
+    item.onclick = () => toggleModel(m, item);
+    grid.appendChild(item);
+  });
+
+  updateSelCount();
+  updateSummary();
+}
+
+// ═══════════════════════════════════════════════
+//  Selectors
+// ═══════════════════════════════════════════════
+function selectCategory(id, el) {
+  state.categoryId = id;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("selected"));
+  el.classList.add("selected");
+  renderBrands();
+  tg.HapticFeedback.selectionChanged();
+}
+
+function selectBrand(id, el) {
+  state.brandId = id;
+  state.models.clear();
+  document.querySelectorAll(".brand-pill").forEach(p => p.classList.remove("selected"));
+  el.classList.add("selected");
+  renderModels();
+  updateSteps();
+  tg.HapticFeedback.selectionChanged();
+}
+
+function toggleModel(name, el) {
+  const err = document.getElementById("model-error");
+  if (state.models.has(name)) {
+    state.models.delete(name);
+    el.classList.remove("checked");
+  } else {
+    if (state.models.size >= FREE_LIMIT) {
+      err.classList.add("show");
+      tg.HapticFeedback.notificationOccurred("error");
+      setTimeout(() => err.classList.remove("show"), 2500);
+      return;
+    }
+    state.models.add(name);
+    el.classList.add("checked");
+  }
+  err.classList.remove("show");
+  updateSelCount();
+  updateSummary();
+  updateSteps();
+  tg.HapticFeedback.selectionChanged();
+}
+
+function selectFresh(mins, el) {
+  state.timeWindow = mins;
+  document.querySelectorAll(".fresh-item").forEach(i => i.classList.remove("selected"));
+  el.classList.add("selected");
+  updateSummary();
+  tg.HapticFeedback.selectionChanged();
+}
+
+// ═══════════════════════════════════════════════
+//  UI updates
+// ═══════════════════════════════════════════════
+function updateSelCount() {
+  const n   = state.models.size;
+  const cnt = document.getElementById("sel-count");
+  const lim = document.getElementById("limit-badge");
+  const txt = document.getElementById("limit-text");
+  cnt.textContent = n ? `· вибрано ${n}` : "";
+
+  if (n === 0) {
+    lim.className = "limit-badge ok";
+    txt.textContent = `Виберіть до ${FREE_LIMIT} моделей (безкоштовний план)`;
+  } else if (n < FREE_LIMIT) {
+    lim.className = "limit-badge ok";
+    txt.textContent = `✅ Вибрано ${n} з ${FREE_LIMIT} — можна ще ${FREE_LIMIT - n}`;
+  } else {
+    lim.className = "limit-badge bad";
+    txt.textContent = `🔒 Ліміт ${FREE_LIMIT} моделей. Більше — у Premium`;
+  }
+}
+
+function updateSteps() {
+  const step = state.models.size > 0 ? 4 : state.brandId ? 3 : state.categoryId ? 2 : 1;
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById(`s${i}`);
+    d.className = "step-dot" + (i < step ? " done" : i === step ? " active" : "");
+  }
+}
+
+function updateSummary() {
+  const card = document.getElementById("summary-card");
+  if (!state.brandId || state.models.size === 0) {
+    card.classList.remove("show");
+    return;
+  }
+  const brandLabel = CATEGORIES[state.categoryId].brands[state.brandId].label;
+  const modelList  = [...state.models].map(m => `• ${m}`).join("\n");
+  const pMin = document.getElementById("price-min").value || 0;
+  const pMax = document.getElementById("price-max").value || 999999;
+  const fw   = state.timeWindow >= 1440 ? "24 год" : `${state.timeWindow} хв`;
+
+  card.classList.add("show");
+  card.innerHTML = `
+    <b>${brandLabel}</b><br>
+    ${[...state.models].map(m => `&nbsp;·&nbsp;${m}`).join("<br>")}<br><br>
+    💰 <b>${Number(pMin).toLocaleString("uk")} – ${Number(pMax).toLocaleString("uk")} грн</b><br>
+    ⏱ Свіжість: <b>${fw}</b>
+  `;
+}
+
+// Live summary on price input
+document.getElementById("price-min").addEventListener("input", updateSummary);
+document.getElementById("price-max").addEventListener("input", updateSummary);
+
+// ═══════════════════════════════════════════════
+//  Validate & Launch
+// ═══════════════════════════════════════════════
+function launch() {
+  const priceErr = document.getElementById("price-error");
+  priceErr.classList.remove("show");
+
+  if (!state.brandId) {
+    tg.HapticFeedback.notificationOccurred("error");
+    tg.showAlert("Спочатку оберіть бренд.");
+    return;
+  }
+  if (state.models.size === 0) {
+    tg.HapticFeedback.notificationOccurred("error");
+    tg.showAlert("Виберіть хоча б одну модель.");
+    return;
+  }
+
+  const pMin = parseInt(document.getElementById("price-min").value) || 0;
+  const pMax = parseInt(document.getElementById("price-max").value) || 999999;
+
+  if (pMax <= pMin) {
+    priceErr.classList.add("show");
+    tg.HapticFeedback.notificationOccurred("error");
+    return;
+  }
+
+  // Spinner on
+  const btn     = document.getElementById("launch-btn");
+  const spinner = document.getElementById("spinner");
+  const btnTxt  = document.getElementById("btn-text");
+  btn.disabled  = true;
+  spinner.style.display = "block";
+  btnTxt.textContent    = "Надсилаємо...";
+
+  const payload = {
+    category_id:  state.categoryId,
+    brand_id:     state.brandId,
+    models:       [...state.models],
+    price_min:    pMin,
+    price_max:    pMax,
+    time_window:  state.timeWindow,
+  };
+
+  try {
+    tg.HapticFeedback.notificationOccurred("success");
+    tg.sendData(JSON.stringify(payload));
+  } catch (e) {
+    btn.disabled = false;
+    spinner.style.display = "none";
+    btnTxt.textContent    = "🚀  Запустити радар";
+    tg.showAlert("Помилка відправки. Спробуйте ще раз.");
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════════
+renderBrands();
+updateSteps();
+</script>
+</body>
+</html>
