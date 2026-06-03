@@ -121,7 +121,10 @@
     position: relative;
     padding: 0 20px;
     margin-bottom: 4px;
+    z-index: 10;
   }
+  .custom-select-wrap:focus-within,
+  .custom-select-wrap.dd-open { z-index: 100; }
 
   .custom-select-trigger {
     display: flex;
@@ -162,7 +165,7 @@
   .select-dropdown {
     display: none;
     position: absolute;
-    left: 20px; right: 20px;
+    left: 0; right: 0;
     top: calc(100% + 4px);
     background: #12111f;
     border: 1px solid rgba(124,92,252,0.35);
@@ -641,11 +644,15 @@ function openDropdown(key) {
   openDropdowns[key] = true;
   document.getElementById(`${key}-dropdown`).classList.add("open");
   document.getElementById(`${key}-trigger`).classList.add("open");
+  const wrap = document.getElementById(`${key}-select-wrap`);
+  if (wrap) wrap.classList.add("dd-open");
 }
 function closeDropdown(key) {
   openDropdowns[key] = false;
   document.getElementById(`${key}-dropdown`).classList.remove("open");
   document.getElementById(`${key}-trigger`).classList.remove("open");
+  const wrap = document.getElementById(`${key}-select-wrap`);
+  if (wrap) wrap.classList.remove("dd-open");
   if (key === "brand" && state.brandId) {
     document.getElementById("brand-input").value = CATEGORIES[state.categoryId].brands[state.brandId].label;
   }
