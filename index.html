@@ -740,6 +740,13 @@ function onSlider(v) {
 }
 
 /* ── Launch ── */
+function resetBtn() {
+  const btn = document.getElementById("launch-btn");
+  btn.disabled = false;
+  document.getElementById("spinner").style.display = "none";
+  document.getElementById("btn-text").textContent = "🚀\u00a0\u00a0Активувати радар";
+}
+
 function launch() {
   document.getElementById("price-error").classList.remove("show");
   if (!state.brandId) { tg.showAlert("Спочатку оберіть бренд."); return; }
@@ -747,23 +754,42 @@ function launch() {
   const pMin = parseInt(document.getElementById("price-min").value) || 0;
   const pMax = parseInt(document.getElementById("price-max").value) || 999999;
   if (pMax <= pMin) { document.getElementById("price-error").classList.add("show"); return; }
-  const btn = document.getElementById("launch-btn");
-  btn.disabled = true;
-  document.getElementById("spinner").style.display = "block";
-  document.getElementById("btn-text").textContent = "Запуск аналізу...";
+
   const payload = {
     category_id: state.categoryId, brand_id: state.brandId,
     models: [...state.models], price_min: pMin, price_max: pMax,
     time_window: state.timeWindow * 60
   };
+
+  /* Перевіряємо чи є WebApp в реальному Telegram */
+  const isRealTg = tg.initData && tg.initData.length > 0;
+
+  if (!isRealTg) {
+    /* Режим браузера/тестування — просто показуємо дані */
+    tg.showAlert("Дані готові:\n" + JSON.stringify(payload, null, 2));
+    return;
+  }
+
+  const btn = document.getElementById("launch-btn");
+  btn.disabled = true;
+  document.getElementById("spinner").style.display = "block";
+  document.getElementById("btn-text").textContent = "Відправка...";
+
+  /* Таймаут — якщо за 4 сек не закрився WebApp, розблоковуємо кнопку */
+  const failTimer = setTimeout(() => {
+    resetBtn();
+    tg.showAlert("Не вдалось відправити. Спробуйте ще раз.");
+  }, 4000);
+
   try {
     tg.HapticFeedback.notificationOccurred("success");
     tg.sendData(JSON.stringify(payload));
+    /* sendData закриває WebApp — якщо дійшли сюди без помилки, чекаємо */
+    clearTimeout(failTimer);
   } catch(e) {
-    btn.disabled = false;
-    document.getElementById("spinner").style.display = "none";
-    document.getElementById("btn-text").textContent = "🚀\u00a0\u00a0Активувати радар";
-    tg.showAlert("Помилка відправки. Спробуйте ще раз.");
+    clearTimeout(failTimer);
+    resetBtn();
+    tg.showAlert("Помилка: " + e.message);
   }
 }
 
