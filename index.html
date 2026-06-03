@@ -19,7 +19,6 @@
     --border:  rgba(124,92,252,0.18);
     --card:    rgba(124,92,252,0.07);
     --glow1:   rgba(124,92,252,0.28);
-    --glow2:   rgba(0,212,255,0.18);
     --red:     #f87171;
     --green:   #34d399;
     --radius:  14px;
@@ -38,333 +37,221 @@
 
   body::before {
     content: '';
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background-image:
       linear-gradient(rgba(124,92,252,0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgba(124,92,252,0.04) 1px, transparent 1px);
     background-size: 32px 32px;
-    pointer-events: none;
-    z-index: 0;
+    pointer-events: none; z-index: 0;
   }
   body > * { position: relative; z-index: 1; }
 
-  /* ── Header ── */
-  .header {
-    padding: 22px 20px 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
+  .header { padding: 22px 20px 0; display: flex; align-items: center; gap: 14px; }
   .header-icon {
     width: 46px; height: 46px;
     background: linear-gradient(135deg, var(--a1), var(--a2));
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    box-shadow: 0 0 20px var(--glow1), 0 0 40px rgba(124,92,252,0.12);
-    flex-shrink: 0;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 0 20px var(--glow1); flex-shrink: 0;
   }
   .header-title {
-    font-family: 'Unbounded', sans-serif;
-    font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+    font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 700;
     background: linear-gradient(90deg, #b490ff, #60a5fa, #22d3ee);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   }
   .header-sub { font-size: 12px; color: var(--hint); margin-top: 3px; }
 
-  /* ── Steps ── */
   .steps { display: flex; gap: 6px; padding: 18px 20px 0; }
-  .step-dot {
-    height: 3px; border-radius: 2px;
-    background: rgba(255,255,255,0.06);
-    flex: 1; transition: background .3s;
-  }
+  .step-dot { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.06); flex: 1; transition: background .3s; }
   .step-dot.active { background: linear-gradient(90deg, var(--a1), var(--a2)); }
   .step-dot.done   { background: rgba(124,92,252,0.35); }
 
-  /* ── Section label ── */
   .section-label {
-    font-family: 'Unbounded', sans-serif;
-    font-size: 10px; font-weight: 600;
-    letter-spacing: 1px; text-transform: uppercase;
-    color: var(--hint); padding: 22px 20px 10px;
+    font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--hint); padding: 22px 20px 10px;
   }
   .section-label span { color: var(--a1); }
 
-  /* ── Category tabs ── */
   .tab-row { display: flex; gap: 10px; padding: 0 20px; }
   .tab {
-    flex: 1;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .2s;
-    user-select: none;
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 10px; text-align: center;
+    cursor: pointer; transition: all .2s; user-select: none;
   }
   .tab .tab-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
   .tab .tab-name  { font-size: 13px; font-weight: 600; color: var(--hint); }
-  .tab.selected {
-    background: rgba(124,92,252,0.13);
-    border-color: var(--a1);
-    box-shadow: 0 0 0 3px var(--glow1), inset 0 0 12px rgba(124,92,252,0.08);
-  }
+  .tab.selected { background: rgba(124,92,252,0.13); border-color: var(--a1); box-shadow: 0 0 0 3px var(--glow1); }
   .tab.selected .tab-name { color: #b490ff; }
 
-  /* ══════════════════════════════════════════
-     CUSTOM SELECT DROPDOWN
-  ══════════════════════════════════════════ */
-  .custom-select-wrap {
-    position: relative;
-    padding: 0 20px;
-    margin-bottom: 4px;
-    z-index: 10;
-  }
-  .custom-select-wrap:focus-within,
-  .custom-select-wrap.dd-open { z-index: 100; }
+  /* ── Custom dropdown ── */
+  .custom-select-wrap { position: relative; padding: 0 20px; margin-bottom: 4px; z-index: 10; }
+  .custom-select-wrap.dd-open { z-index: 200; }
 
   .custom-select-trigger {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 13px 14px;
-    cursor: pointer;
-    transition: all .2s;
-    user-select: none;
-    min-height: 50px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 14px;
+    cursor: pointer; transition: all .2s; user-select: none; min-height: 50px;
   }
-  .custom-select-trigger:focus-within,
   .custom-select-trigger.open {
     border-color: var(--a1);
     box-shadow: 0 0 0 3px var(--glow1), 0 0 16px rgba(124,92,252,0.12);
   }
-  .custom-select-trigger .select-icon { font-size: 16px; flex-shrink: 0; }
-  .custom-select-trigger .select-input {
-    flex: 1;
-    background: none; border: none; outline: none;
+  .select-icon { font-size: 16px; flex-shrink: 0; }
+  .select-input {
+    flex: 1; background: none; border: none; outline: none;
     font-size: 14px; font-family: 'Inter', sans-serif;
-    color: var(--text); caret-color: var(--a1);
-    cursor: pointer;
-    min-width: 0;
+    color: var(--text); caret-color: var(--a1); min-width: 0;
+    pointer-events: none; /* бренд — тільки через клік на тригер */
   }
-  .custom-select-trigger .select-input::placeholder { color: var(--hint); }
-  .custom-select-trigger .select-input.has-value { cursor: text; }
-  .select-arrow {
-    font-size: 12px; color: var(--hint); flex-shrink: 0;
-    transition: transform .2s;
-  }
+  .select-input.searchable { pointer-events: all; cursor: text; }
+  .select-input::placeholder { color: var(--hint); }
+  .select-arrow { font-size: 12px; color: var(--hint); flex-shrink: 0; transition: transform .2s; pointer-events: none; }
   .custom-select-trigger.open .select-arrow { transform: rotate(180deg); }
 
-  /* Dropdown panel */
   .select-dropdown {
-    display: none;
-    position: absolute;
-    left: 0; right: 0;
-    top: calc(100% + 4px);
-    background: #12111f;
-    border: 1px solid rgba(124,92,252,0.35);
-    border-radius: 12px;
-    z-index: 999;
-    overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(124,92,252,0.1);
+    display: none; position: absolute;
+    left: 0; right: 0; top: calc(100% + 4px);
+    background: #12111f; border: 1px solid rgba(124,92,252,0.35);
+    border-radius: 12px; z-index: 999; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(124,92,252,0.1);
     animation: dropIn .15s ease both;
   }
   .select-dropdown.open { display: block; }
   @keyframes dropIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 
-  /* Search inside dropdown */
-  .dropdown-search-wrap {
-    padding: 10px;
-    border-bottom: 1px solid rgba(124,92,252,0.12);
-  }
-  .dropdown-search {
-    width: 100%;
-    background: rgba(124,92,252,0.08);
-    border: 1px solid rgba(124,92,252,0.2);
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 13px; font-family: 'Inter', sans-serif;
-    color: var(--text); outline: none; caret-color: var(--a1);
-  }
-  .dropdown-search::placeholder { color: var(--hint); }
-  .dropdown-search:focus { border-color: var(--a1); }
-
-  /* Options list */
-  .dropdown-list {
-    max-height: 220px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+  .dropdown-list { max-height: 230px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .dropdown-list::-webkit-scrollbar { width: 3px; }
   .dropdown-list::-webkit-scrollbar-thumb { background: rgba(124,92,252,0.4); border-radius: 2px; }
 
+  /* Search bar inside model dropdown */
+  .dd-search-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-bottom: 1px solid rgba(124,92,252,0.12);
+  }
+  .dd-search-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 13px; font-family: 'Inter', sans-serif;
+    color: var(--text); caret-color: var(--a1);
+  }
+  .dd-search-input::placeholder { color: var(--hint); }
+  .dd-search-clear {
+    background: none; border: none; color: var(--hint);
+    font-size: 16px; cursor: pointer; padding: 0; line-height: 1;
+    display: none;
+  }
+  .dd-search-clear.vis { display: block; }
+
   .dropdown-option {
     display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px;
-    font-size: 13px; cursor: pointer;
-    transition: background .12s;
-    border-bottom: 1px solid rgba(124,92,252,0.06);
+    padding: 12px 14px; font-size: 13px; cursor: pointer;
+    transition: background .1s; border-bottom: 1px solid rgba(124,92,252,0.06);
   }
   .dropdown-option:last-child { border-bottom: none; }
-  .dropdown-option:hover,
-  .dropdown-option.focused { background: rgba(124,92,252,0.1); }
-  .dropdown-option.selected {
-    background: rgba(124,92,252,0.15);
-    color: #b490ff;
-  }
-  .dropdown-option .opt-check {
-    width: 18px; height: 18px; border-radius: 5px;
+  .dropdown-option:active { background: rgba(124,92,252,0.12); }
+  .dropdown-option.selected { background: rgba(124,92,252,0.13); color: #b490ff; }
+
+  .opt-check {
+    width: 20px; height: 20px; border-radius: 6px;
     border: 2px solid rgba(124,92,252,0.35);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; transition: all .15s;
   }
   .dropdown-option.selected .opt-check {
     background: linear-gradient(135deg, var(--a1), var(--a2));
-    border-color: var(--a1);
-    box-shadow: 0 0 6px var(--glow1);
+    border-color: var(--a1); box-shadow: 0 0 6px var(--glow1);
   }
   .opt-check-svg { display: none; }
   .dropdown-option.selected .opt-check-svg { display: block; }
-  .dropdown-option .opt-label { flex: 1; }
-  .dropdown-no-results {
-    padding: 18px 14px;
-    text-align: center;
-    color: var(--hint);
-    font-size: 13px;
-    display: none;
-  }
-  .dropdown-no-results.show { display: block; }
+  .opt-label { flex: 1; }
 
-  /* ── Chips (selected models) ── */
+  .dropdown-empty { padding: 18px 14px; text-align: center; color: var(--hint); font-size: 13px; display: none; }
+  .dropdown-empty.show { display: block; }
+
+  /* ── Close hint bar ── */
+  .dd-close-bar {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px; border-top: 1px solid rgba(124,92,252,0.12);
+    font-size: 12px; color: var(--hint); cursor: pointer;
+    background: rgba(124,92,252,0.04);
+    transition: background .15s;
+  }
+  .dd-close-bar:active { background: rgba(124,92,252,0.1); }
+
+  /* ── Chips ── */
   .selected-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 4px; }
   .chip {
     display: flex; align-items: center; gap: 5px;
-    background: rgba(124,92,252,0.15);
-    border: 1px solid rgba(124,92,252,0.4);
+    background: rgba(124,92,252,0.15); border: 1px solid rgba(124,92,252,0.4);
     border-radius: 50px; padding: 5px 10px 5px 11px;
     font-size: 12px; font-weight: 500; color: #c4aeff;
-    cursor: pointer; user-select: none; transition: all .15s;
     animation: chipIn .2s ease both;
   }
   @keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
-  .chip-x { font-size: 14px; line-height: 1; opacity: 0.6; }
+  .chip-x { font-size: 14px; opacity: 0.6; cursor: pointer; }
 
-  /* ── Limit badge ── */
   .limit-badge {
     display: flex; align-items: center; gap: 8px;
-    border-radius: 10px; padding: 10px 14px;
-    margin: 0 20px; font-size: 12px;
+    border-radius: 10px; padding: 10px 14px; margin: 0 20px; font-size: 12px;
   }
   .limit-badge.ok   { background: rgba(52,211,153,0.08);  border: 1px solid rgba(52,211,153,0.2);  color: #6ee7b7; }
   .limit-badge.bad  { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: #fca5a5; }
-  .limit-badge.warn { background: rgba(124,92,252,0.08);  border: 1px solid rgba(124,92,252,0.2);  color: #b490ff; }
 
-  /* ── Price inputs ── */
   .input-row { display: flex; gap: 10px; padding: 0 20px; }
   .input-group { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-  .input-group label {
-    font-size: 11px; font-weight: 600; color: var(--hint);
-    text-transform: uppercase; letter-spacing: 0.6px;
-  }
+  .input-group label { font-size: 11px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: 0.6px; }
   .input-group input {
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px; font-size: 15px;
-    font-family: 'Inter', sans-serif; color: var(--text);
-    outline: none; transition: all .2s;
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-size: 15px;
+    font-family: 'Inter', sans-serif; color: var(--text); outline: none; transition: all .2s;
   }
-  .input-group input:focus {
-    border-color: var(--a1);
-    box-shadow: 0 0 0 3px var(--glow1);
-  }
+  .input-group input:focus { border-color: var(--a1); box-shadow: 0 0 0 3px var(--glow1); }
   .input-group input::placeholder { color: var(--hint); }
 
-  /* ══════════════════════════════════════════
-     FRESHNESS SLIDER  (1 – 24 год, крок 1 год)
-  ══════════════════════════════════════════ */
   .fresh-section { padding: 0 20px; }
-  .fresh-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 16px;
-  }
+  .fresh-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .fresh-hint { font-size: 12px; color: var(--hint); line-height: 1.5; }
   .fresh-value-wrap { text-align: right; flex-shrink: 0; margin-left: 12px; }
   .fresh-badge {
-    font-family: 'Unbounded', sans-serif;
-    font-size: 18px; font-weight: 700;
+    font-family: 'Unbounded', sans-serif; font-size: 18px; font-weight: 700;
     background: linear-gradient(90deg, var(--a1), var(--a3));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    white-space: nowrap;
   }
   .fresh-badge-sub { font-size: 11px; color: var(--hint); margin-top: 2px; }
 
-  /* Slider track */
-  .fresh-track-wrap { position: relative; padding: 8px 0; }
   .fresh-slider {
     -webkit-appearance: none; appearance: none;
-    width: 100%; height: 5px;
-    border-radius: 3px;
-    background: rgba(124,92,252,0.2);
-    outline: none;
-    cursor: pointer;
-    position: relative; z-index: 1;
+    width: 100%; height: 5px; border-radius: 3px;
+    background: rgba(124,92,252,0.2); outline: none; cursor: pointer;
   }
   .fresh-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 26px; height: 26px; border-radius: 50%;
+    -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
     background: linear-gradient(135deg, var(--a1), var(--a2));
-    box-shadow: 0 0 12px var(--glow1), 0 0 24px rgba(124,92,252,0.2);
-    cursor: pointer;
+    box-shadow: 0 0 12px var(--glow1); cursor: pointer;
     border: 2px solid rgba(255,255,255,0.15);
-    transition: box-shadow .15s;
-  }
-  .fresh-slider:active::-webkit-slider-thumb {
-    box-shadow: 0 0 18px var(--glow1), 0 0 36px rgba(124,92,252,0.35);
-    transform: scale(1.1);
   }
   .fresh-slider::-moz-range-thumb {
     width: 26px; height: 26px; border: 2px solid rgba(255,255,255,0.15);
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--a1), var(--a2));
-    box-shadow: 0 0 12px var(--glow1);
-    cursor: pointer;
+    border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow: 0 0 12px var(--glow1); cursor: pointer;
   }
-  .fresh-ticks {
-    display: flex; justify-content: space-between;
-    font-size: 10px; color: var(--hint);
-    padding: 6px 2px 0;
-  }
-  .fresh-ticks span { line-height: 1; }
+  .fresh-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--hint); padding: 6px 2px 0; }
 
-  /* ── Error text ── */
   .error-msg { color: var(--red); font-size: 12px; padding: 6px 20px 0; display: none; }
   .error-msg.show { display: block; }
 
-  /* ── Summary card ── */
   .summary-card {
-    background: var(--card);
-    border: 1px solid rgba(124,92,252,0.2);
-    border-radius: var(--radius);
-    padding: 14px 16px; margin: 0 20px;
+    background: var(--card); border: 1px solid rgba(124,92,252,0.2);
+    border-radius: var(--radius); padding: 14px 16px; margin: 0 20px;
     font-size: 13px; line-height: 1.8; display: none;
   }
   .summary-card.show { display: block; box-shadow: 0 0 16px rgba(124,92,252,0.1); }
   .summary-card b { color: #b490ff; }
 
-  /* ── Bottom bar ── */
   .bottom-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
     padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
     background: linear-gradient(to top, var(--bg) 65%, transparent);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
   .launch-btn {
     width: 100%;
@@ -372,18 +259,15 @@
     border: none; border-radius: var(--radius); padding: 17px;
     font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 700; color: #fff;
     cursor: pointer; transition: all .2s;
-    box-shadow: 0 4px 24px var(--glow1), 0 2px 8px rgba(0,212,255,0.15);
+    box-shadow: 0 4px 24px var(--glow1);
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    letter-spacing: 0.3px;
   }
   .launch-btn:active  { transform: scale(0.97); opacity: 0.9; }
   .launch-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
-
   .spinner {
     width: 18px; height: 18px;
-    border: 2.5px solid rgba(255,255,255,0.3);
-    border-top-color: #fff; border-radius: 50%;
-    animation: spin .7s linear infinite; display: none;
+    border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; display: none;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .fade-in { animation: fadeIn 0.3s ease both; }
@@ -392,7 +276,6 @@
 </head>
 <body>
 
-<!-- Header -->
 <div class="header">
   <div class="header-icon">📡</div>
   <div>
@@ -401,7 +284,6 @@
   </div>
 </div>
 
-<!-- Progress steps -->
 <div class="steps">
   <div class="step-dot active" id="s1"></div>
   <div class="step-dot" id="s2"></div>
@@ -412,35 +294,32 @@
 <!-- 1. Category -->
 <div class="section-label">1 · Категорія техніки</div>
 <div class="tab-row">
-  <div class="tab selected" id="tab-iphone" onclick="selectCategory('iphone', this)">
+  <div class="tab selected" onclick="selectCategory('iphone', this)">
     <span class="tab-emoji">📱</span>
     <span class="tab-name">Телефони</span>
   </div>
-  <div class="tab" id="tab-laptop" onclick="selectCategory('laptop', this)">
+  <div class="tab" onclick="selectCategory('laptop', this)">
     <span class="tab-emoji">💻</span>
     <span class="tab-name">Ноутбуки</span>
   </div>
 </div>
 
-<!-- 2. Brand dropdown -->
+<!-- 2. Brand -->
 <div class="section-label">2 · Бренд</div>
-<div class="custom-select-wrap" id="brand-select-wrap">
-  <div class="custom-select-trigger" id="brand-trigger" onclick="toggleDropdown('brand')">
+<div class="custom-select-wrap" id="brand-wrap">
+  <div class="custom-select-trigger" id="brand-trigger" onclick="toggleBrand()">
     <span class="select-icon">🏷️</span>
-    <input class="select-input" id="brand-input" type="text"
-      placeholder="Оберіть бренд..." readonly
-      autocomplete="off" spellcheck="false">
-    <span class="select-arrow" id="brand-arrow">▾</span>
+    <input class="select-input" id="brand-display" type="text"
+      placeholder="Оберіть бренд..." readonly tabindex="-1">
+    <span class="select-arrow">▾</span>
   </div>
   <div class="select-dropdown" id="brand-dropdown">
     <div class="dropdown-list" id="brand-list"></div>
   </div>
 </div>
 
-<!-- 3. Models dropdown (multi-select) -->
-<div class="section-label">
-  3 · Моделі <span id="sel-count"></span>
-</div>
+<!-- 3. Models -->
+<div class="section-label">3 · Моделі <span id="sel-count"></span></div>
 <div class="limit-badge ok" id="limit-badge">
   <span>✅</span>
   <span id="limit-text">Виберіть до 2 моделей (безкоштовний план)</span>
@@ -449,19 +328,27 @@
 <div class="selected-chips" id="selected-chips"></div>
 <div style="height:6px"></div>
 
-<div class="custom-select-wrap" id="model-select-wrap" style="display:none">
-  <div class="custom-select-trigger" id="model-trigger" onclick="toggleDropdown('model')">
+<div class="custom-select-wrap" id="model-wrap" style="display:none">
+  <div class="custom-select-trigger" id="model-trigger" onclick="toggleModel_dd()">
     <span class="select-icon">🔍</span>
-    <input class="select-input has-value" id="model-input" type="text"
-      placeholder="Пошук або вибір моделі..."
-      autocomplete="off" spellcheck="false"
-      oninput="filterDropdown('model', this.value)"
-      onfocus="openDropdown('model')">
-    <span class="select-arrow" id="model-arrow">▾</span>
+    <input class="select-input" id="model-display" type="text"
+      placeholder="Оберіть моделі..." readonly tabindex="-1">
+    <span class="select-arrow">▾</span>
   </div>
   <div class="select-dropdown" id="model-dropdown">
+    <!-- Search bar всередині дропдауна -->
+    <div class="dd-search-bar">
+      <span style="color:var(--hint);font-size:14px">🔍</span>
+      <input class="dd-search-input" id="model-search" type="text"
+        placeholder="Пошук моделі..."
+        autocomplete="off" spellcheck="false"
+        oninput="filterModels(this.value)">
+      <button class="dd-search-clear" id="model-search-clear" onclick="clearModelSearch()">✕</button>
+    </div>
     <div class="dropdown-list" id="model-list"></div>
-    <div class="dropdown-no-results" id="model-no-results">😔 Нічого не знайдено</div>
+    <div class="dropdown-empty" id="model-empty">😔 Нічого не знайдено</div>
+    <!-- Кнопка закрити завжди видима -->
+    <div class="dd-close-bar" onclick="closeModel_dd()">✓ Готово</div>
   </div>
 </div>
 
@@ -481,39 +368,26 @@
 </div>
 <div class="error-msg" id="price-error">⚠️ Вкажіть коректний діапазон цін</div>
 
-<!-- Freshness slider -->
 <div class="section-label" style="padding-top:18px">Свіжість оголошень</div>
 <div class="fresh-section">
   <div class="fresh-header">
-    <div class="fresh-hint">
-      Радар бачитиме тільки оголошення,<br>
-      опубліковані за вказаний період
-    </div>
+    <div class="fresh-hint">Радар бачитиме тільки оголошення,<br>опубліковані за вказаний період</div>
     <div class="fresh-value-wrap">
       <div class="fresh-badge" id="fresh-display">🕒 3 год.</div>
       <div class="fresh-badge-sub" id="fresh-sub">оптимально</div>
     </div>
   </div>
-  <div class="fresh-track-wrap">
-    <input type="range" class="fresh-slider" id="fresh-slider"
-      min="1" max="24" step="1" value="3"
-      oninput="onSlider(this.value)">
-  </div>
+  <input type="range" class="fresh-slider" id="fresh-slider"
+    min="1" max="24" step="1" value="3" oninput="onSlider(this.value)">
   <div class="fresh-ticks">
-    <span>1 год</span>
-    <span>6 год</span>
-    <span>12 год</span>
-    <span>18 год</span>
-    <span>24 год</span>
+    <span>1 год</span><span>6 год</span><span>12 год</span><span>18 год</span><span>24 год</span>
   </div>
 </div>
 
-<!-- Summary -->
 <div class="section-label" style="padding-top:18px">Підсумок</div>
 <div class="summary-card" id="summary-card"></div>
 <div style="height:16px"></div>
 
-<!-- Launch -->
 <div class="bottom-bar">
   <button class="launch-btn" id="launch-btn" onclick="launch()">
     <div class="spinner" id="spinner"></div>
@@ -522,185 +396,171 @@
 </div>
 
 <script>
-/* ── Telegram WebApp ── */
 const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
+tg.ready(); tg.expand();
 
-/* ══════════════════════════════════════════
-   CATEGORIES DATA
-══════════════════════════════════════════ */
+/* ── Data ── */
 const CATEGORIES = {
   iphone: {
     label: "📱 Телефони",
     brands: {
-      apple: {
-        label: "🍏 Apple",
-        models: [
-          "iPhone 8","iPhone 8 Plus",
-          "iPhone X",
-          "iPhone XR","iPhone XS","iPhone XS Max",
-          "iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max",
-          "iPhone 12","iPhone 12 Mini","iPhone 12 Pro","iPhone 12 Pro Max",
-          "iPhone 13","iPhone 13 Mini","iPhone 13 Pro","iPhone 13 Pro Max",
-          "iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max",
-          "iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max",
-          "iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max",
-          "iPhone 17","iPhone 17 Plus","iPhone 17 Pro","iPhone 17 Pro Max",
-        ]
-      },
-      samsung: {
-        label: "📱 Samsung",
-        models: [
-          "Galaxy S21","Galaxy S21 Plus","Galaxy S21 Ultra",
-          "Galaxy S22","Galaxy S22 Plus","Galaxy S22 Ultra",
-          "Galaxy S23","Galaxy S23 Plus","Galaxy S23 Ultra",
-          "Galaxy S24","Galaxy S24 Plus","Galaxy S24 Ultra",
-          "Galaxy S25","Galaxy S25 Plus","Galaxy S25 Ultra",
-          "Galaxy A14","Galaxy A34","Galaxy A54","Galaxy A55","Galaxy A35","Galaxy A25",
-          "Galaxy Z Flip 5","Galaxy Z Flip 6",
-          "Galaxy Z Fold 5","Galaxy Z Fold 6",
-        ]
-      },
-      xiaomi: {
-        label: "🍊 Xiaomi / Redmi",
-        models: [
-          "Xiaomi 13","Xiaomi 13 Pro","Xiaomi 13 Ultra",
-          "Xiaomi 14","Xiaomi 14 Pro","Xiaomi 14 Ultra",
-          "Xiaomi 15","Xiaomi 15 Pro",
-          "Redmi Note 12","Redmi Note 12 Pro","Redmi Note 12 Pro+",
-          "Redmi Note 13","Redmi Note 13 Pro","Redmi Note 13 Pro+",
-          "Redmi Note 14","Redmi Note 14 Pro",
-          "Redmi 12","Redmi 13",
-          "POCO X5 Pro","POCO X6 Pro","POCO F5","POCO F6",
-        ]
-      }
+      apple: { label: "🍏 Apple", models: [
+        "iPhone 8","iPhone 8 Plus","iPhone X","iPhone XR","iPhone XS","iPhone XS Max",
+        "iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max",
+        "iPhone 12","iPhone 12 Mini","iPhone 12 Pro","iPhone 12 Pro Max",
+        "iPhone 13","iPhone 13 Mini","iPhone 13 Pro","iPhone 13 Pro Max",
+        "iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max",
+        "iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max",
+        "iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max",
+        "iPhone 17","iPhone 17 Plus","iPhone 17 Pro","iPhone 17 Pro Max",
+      ]},
+      samsung: { label: "📱 Samsung", models: [
+        "Galaxy S21","Galaxy S21 Plus","Galaxy S21 Ultra",
+        "Galaxy S22","Galaxy S22 Plus","Galaxy S22 Ultra",
+        "Galaxy S23","Galaxy S23 Plus","Galaxy S23 Ultra",
+        "Galaxy S24","Galaxy S24 Plus","Galaxy S24 Ultra",
+        "Galaxy S25","Galaxy S25 Plus","Galaxy S25 Ultra",
+        "Galaxy A14","Galaxy A34","Galaxy A54","Galaxy A55","Galaxy A35","Galaxy A25",
+        "Galaxy Z Flip 5","Galaxy Z Flip 6","Galaxy Z Fold 5","Galaxy Z Fold 6",
+      ]},
+      xiaomi: { label: "🍊 Xiaomi / Redmi", models: [
+        "Xiaomi 13","Xiaomi 13 Pro","Xiaomi 13 Ultra",
+        "Xiaomi 14","Xiaomi 14 Pro","Xiaomi 14 Ultra",
+        "Xiaomi 15","Xiaomi 15 Pro",
+        "Redmi Note 12","Redmi Note 12 Pro","Redmi Note 12 Pro+",
+        "Redmi Note 13","Redmi Note 13 Pro","Redmi Note 13 Pro+",
+        "Redmi Note 14","Redmi Note 14 Pro",
+        "Redmi 12","Redmi 13",
+        "POCO X5 Pro","POCO X6 Pro","POCO F5","POCO F6",
+      ]}
     }
   },
   laptop: {
     label: "💻 Ноутбуки",
     brands: {
-      apple_mac: {
-        label: "🍏 MacBook",
-        models: [
-          "MacBook Air M1","MacBook Air M2","MacBook Air M3",
-          "MacBook Air 2017","MacBook Air 2019","MacBook Air 2020",
-          "MacBook Pro 13 M1","MacBook Pro 13 M2",
-          "MacBook Pro 14 M1 Pro","MacBook Pro 14 M2 Pro","MacBook Pro 14 M3 Pro",
-          "MacBook Pro 14 M3 Max","MacBook Pro 14 M4 Pro",
-          "MacBook Pro 16 M1 Pro","MacBook Pro 16 M1 Max",
-          "MacBook Pro 16 M2 Pro","MacBook Pro 16 M2 Max",
-          "MacBook Pro 16 M3 Pro","MacBook Pro 16 M3 Max",
-          "MacBook Pro 16 M4 Pro",
-          "MacBook Pro 2019","MacBook Pro 2020",
-        ]
-      },
-      asus: {
-        label: "💻 ASUS",
-        models: [
-          "ROG Strix G15","ROG Strix G16","ROG Strix Scar 15","ROG Strix Scar 16",
-          "ROG Zephyrus G14","ROG Zephyrus G16",
-          "TUF Gaming A15","TUF Gaming A16","TUF Gaming F15","TUF Gaming F17",
-          "ZenBook 14","ZenBook 14 OLED","ZenBook Pro 15",
-          "Vivobook 15","Vivobook 15 OLED","Vivobook Pro 15","Vivobook S 15",
-          "ExpertBook B9","ExpertBook B1",
-        ]
-      },
-      lenovo: {
-        label: "💻 Lenovo",
-        models: [
-          "ThinkPad X1 Carbon","ThinkPad X1 Yoga",
-          "ThinkPad T14","ThinkPad T14s","ThinkPad T16",
-          "ThinkPad E14","ThinkPad E15",
-          "Legion 5 Gen 7","Legion 5 Gen 8","Legion 5 Gen 9",
-          "Legion 5 Pro Gen 7","Legion 5 Pro Gen 8",
-          "Legion 7 Gen 7","Legion 7 Gen 8","Legion Slim 5",
-          "IdeaPad 3","IdeaPad 5","IdeaPad 5 Pro","IdeaPad Gaming 3",
-          "Yoga 7","Yoga 9i","Yoga Slim 7",
-          "LOQ 15","LOQ 16",
-        ]
-      }
+      apple_mac: { label: "🍏 MacBook", models: [
+        "MacBook Air M1","MacBook Air M2","MacBook Air M3",
+        "MacBook Air 2017","MacBook Air 2019","MacBook Air 2020",
+        "MacBook Pro 13 M1","MacBook Pro 13 M2",
+        "MacBook Pro 14 M1 Pro","MacBook Pro 14 M2 Pro","MacBook Pro 14 M3 Pro",
+        "MacBook Pro 14 M3 Max","MacBook Pro 14 M4 Pro",
+        "MacBook Pro 16 M1 Pro","MacBook Pro 16 M1 Max",
+        "MacBook Pro 16 M2 Pro","MacBook Pro 16 M2 Max",
+        "MacBook Pro 16 M3 Pro","MacBook Pro 16 M3 Max","MacBook Pro 16 M4 Pro",
+        "MacBook Pro 2019","MacBook Pro 2020",
+      ]},
+      asus: { label: "💻 ASUS", models: [
+        "ROG Strix G15","ROG Strix G16","ROG Strix Scar 15","ROG Strix Scar 16",
+        "ROG Zephyrus G14","ROG Zephyrus G16",
+        "TUF Gaming A15","TUF Gaming A16","TUF Gaming F15","TUF Gaming F17",
+        "ZenBook 14","ZenBook 14 OLED","ZenBook Pro 15",
+        "Vivobook 15","Vivobook 15 OLED","Vivobook Pro 15","Vivobook S 15",
+        "ExpertBook B9","ExpertBook B1",
+      ]},
+      lenovo: { label: "💻 Lenovo", models: [
+        "ThinkPad X1 Carbon","ThinkPad X1 Yoga",
+        "ThinkPad T14","ThinkPad T14s","ThinkPad T16","ThinkPad E14","ThinkPad E15",
+        "Legion 5 Gen 7","Legion 5 Gen 8","Legion 5 Gen 9",
+        "Legion 5 Pro Gen 7","Legion 5 Pro Gen 8",
+        "Legion 7 Gen 7","Legion 7 Gen 8","Legion Slim 5",
+        "IdeaPad 3","IdeaPad 5","IdeaPad 5 Pro","IdeaPad Gaming 3",
+        "Yoga 7","Yoga 9i","Yoga Slim 7","LOQ 15","LOQ 16",
+      ]}
     }
   }
 };
 
-/* ══════════════════════════════════════════
-   STATE
-══════════════════════════════════════════ */
+/* ── State ── */
 const FREE_LIMIT = 2;
-const state = {
-  categoryId: "iphone",
-  brandId: null,
-  models: new Set(),
-  timeWindow: 3   /* hours */
-};
+const state = { categoryId: "iphone", brandId: null, models: new Set(), timeWindow: 3 };
 
 /* ══════════════════════════════════════════
-   DROPDOWN ENGINE
+   BRAND DROPDOWN  (single-select, no search)
 ══════════════════════════════════════════ */
-const openDropdowns = { brand: false, model: false };
+let brandOpen = false;
 
-function openDropdown(key) {
-  openDropdowns[key] = true;
-  document.getElementById(`${key}-dropdown`).classList.add("open");
-  document.getElementById(`${key}-trigger`).classList.add("open");
-  const wrap = document.getElementById(`${key}-select-wrap`);
-  if (wrap) wrap.classList.add("dd-open");
+function toggleBrand() {
+  brandOpen ? closeBrand() : openBrand();
 }
-function closeDropdown(key) {
-  openDropdowns[key] = false;
-  document.getElementById(`${key}-dropdown`).classList.remove("open");
-  document.getElementById(`${key}-trigger`).classList.remove("open");
-  const wrap = document.getElementById(`${key}-select-wrap`);
-  if (wrap) wrap.classList.remove("dd-open");
-  if (key === "brand" && state.brandId) {
-    document.getElementById("brand-input").value = CATEGORIES[state.categoryId].brands[state.brandId].label;
-  }
-  if (key === "model") {
-    document.getElementById("model-input").value = "";
-    filterDropdown("model", "");
-  }
+function openBrand() {
+  brandOpen = true;
+  document.getElementById("brand-dropdown").classList.add("open");
+  document.getElementById("brand-trigger").classList.add("open");
+  document.getElementById("brand-wrap").classList.add("dd-open");
 }
-function toggleDropdown(key) {
-  if (openDropdowns[key]) { closeDropdown(key); } else { openDropdown(key); }
+function closeBrand() {
+  brandOpen = false;
+  document.getElementById("brand-dropdown").classList.remove("open");
+  document.getElementById("brand-trigger").classList.remove("open");
+  document.getElementById("brand-wrap").classList.remove("dd-open");
 }
 
-/* Close on outside click */
-document.addEventListener("click", function(e) {
-  ["brand", "model"].forEach(key => {
-    if (!openDropdowns[key]) return;
-    const wrap = document.getElementById(`${key}-select-wrap`);
-    if (wrap && !wrap.contains(e.target)) {
-      closeDropdown(key);
-    }
-  });
-});
+/* ══════════════════════════════════════════
+   MODEL DROPDOWN  (multi-select + search)
+══════════════════════════════════════════ */
+let modelOpen = false;
 
-/* Filter dropdown options by query */
-function filterDropdown(key, query) {
-  const q = query.trim().toLowerCase();
-  const list = document.getElementById(`${key}-list`);
-  const items = list.querySelectorAll(".dropdown-option");
+function toggleModel_dd() {
+  modelOpen ? closeModel_dd() : openModel_dd();
+}
+function openModel_dd() {
+  modelOpen = true;
+  document.getElementById("model-dropdown").classList.add("open");
+  document.getElementById("model-trigger").classList.add("open");
+  document.getElementById("model-wrap").classList.add("dd-open");
+}
+function closeModel_dd() {
+  modelOpen = false;
+  document.getElementById("model-dropdown").classList.remove("open");
+  document.getElementById("model-trigger").classList.remove("open");
+  document.getElementById("model-wrap").classList.remove("dd-open");
+  /* очистити пошук при закритті */
+  document.getElementById("model-search").value = "";
+  document.getElementById("model-search-clear").classList.remove("vis");
+  applyModelFilter("");
+}
+
+/* Пошук всередині дропдауна моделей */
+function filterModels(q) {
+  document.getElementById("model-search-clear").classList.toggle("vis", q.length > 0);
+  applyModelFilter(q);
+}
+function clearModelSearch() {
+  document.getElementById("model-search").value = "";
+  document.getElementById("model-search-clear").classList.remove("vis");
+  applyModelFilter("");
+}
+function applyModelFilter(q) {
+  const query = q.trim().toLowerCase();
+  const list = document.getElementById("model-list");
   let shown = 0;
-  items.forEach(item => {
-    const match = !q || item.dataset.label.toLowerCase().includes(q);
-    item.style.display = match ? "" : "none";
+  list.querySelectorAll(".dropdown-option").forEach(opt => {
+    const match = !query || opt.dataset.label.toLowerCase().includes(query);
+    opt.style.display = match ? "" : "none";
     if (match) shown++;
   });
-  const noRes = document.getElementById(`${key}-no-results`);
-  if (noRes) noRes.classList.toggle("show", shown === 0 && q.length > 0);
-  if (key === "model" && !openDropdowns.model) openDropdown("model");
+  document.getElementById("model-empty").classList.toggle("show", shown === 0 && query.length > 0);
 }
 
+/* Закрити обидва при кліку поза ними */
+document.addEventListener("click", function(e) {
+  if (brandOpen) {
+    const wrap = document.getElementById("brand-wrap");
+    if (!wrap.contains(e.target)) closeBrand();
+  }
+  if (modelOpen) {
+    const wrap = document.getElementById("model-wrap");
+    if (!wrap.contains(e.target)) closeModel_dd();
+  }
+});
+
 /* ══════════════════════════════════════════
-   RENDER BRANDS (inside dropdown)
+   RENDER
 ══════════════════════════════════════════ */
 function renderBrands() {
   const list = document.getElementById("brand-list");
-  const brands = CATEGORIES[state.categoryId].brands;
   list.innerHTML = "";
-
-  Object.entries(brands).forEach(([id, b]) => {
+  Object.entries(CATEGORIES[state.categoryId].brands).forEach(([id, b]) => {
     const opt = document.createElement("div");
     opt.className = "dropdown-option" + (state.brandId === id ? " selected" : "");
     opt.dataset.label = b.label;
@@ -709,30 +569,22 @@ function renderBrands() {
     opt.onclick = () => selectBrand(id);
     list.appendChild(opt);
   });
-
-  /* Reset brand display */
-  document.getElementById("brand-input").value = state.brandId
-    ? (CATEGORIES[state.categoryId].brands[state.brandId]?.label || "")
-    : "";
+  document.getElementById("brand-display").value =
+    state.brandId ? CATEGORIES[state.categoryId].brands[state.brandId]?.label || "" : "";
 }
 
-/* ══════════════════════════════════════════
-   RENDER MODELS (inside dropdown, multi-select)
-══════════════════════════════════════════ */
 function renderModels() {
-  const wrap = document.getElementById("model-select-wrap");
+  const wrap = document.getElementById("model-wrap");
   const list = document.getElementById("model-list");
   list.innerHTML = "";
-  document.getElementById("model-no-results").classList.remove("show");
+  document.getElementById("model-empty").classList.remove("show");
 
   if (!state.brandId) { wrap.style.display = "none"; return; }
   wrap.style.display = "";
 
-  const models = CATEGORIES[state.categoryId].brands[state.brandId].models;
-  models.forEach(m => {
-    const isChecked = state.models.has(m);
+  CATEGORIES[state.categoryId].brands[state.brandId].models.forEach(m => {
     const opt = document.createElement("div");
-    opt.className = "dropdown-option" + (isChecked ? " selected" : "");
+    opt.className = "dropdown-option" + (state.models.has(m) ? " selected" : "");
     opt.dataset.label = m;
     opt.dataset.model = m;
     opt.innerHTML = `
@@ -742,63 +594,51 @@ function renderModels() {
         </svg>
       </div>
       <span class="opt-label">${m}</span>`;
-    opt.onclick = () => toggleModel(m, opt);
+    opt.onclick = () => toggleModelItem(m, opt);
     list.appendChild(opt);
   });
 
-  /* Restore current search filter if any */
-  const q = document.getElementById("model-input").value;
-  if (q) filterDropdown("model", q);
+  updateModelDisplay();
+}
+
+function updateModelDisplay() {
+  const n = state.models.size;
+  document.getElementById("model-display").value =
+    n === 0 ? "" : n === 1 ? [...state.models][0] : `Вибрано: ${n} моделі`;
 }
 
 /* ══════════════════════════════════════════
-   SELECT HANDLERS
+   SELECTORS
 ══════════════════════════════════════════ */
 function selectCategory(id, el) {
   state.categoryId = id;
   state.brandId = null;
   state.models.clear();
-
+  closeBrand(); closeModel_dd();
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("selected"));
   el.classList.add("selected");
-
-  closeDropdown("brand");
-  closeDropdown("model");
-  document.getElementById("brand-input").value = "";
-  document.getElementById("model-select-wrap").style.display = "none";
-
+  document.getElementById("brand-display").value = "";
+  document.getElementById("model-wrap").style.display = "none";
   renderBrands();
-  updateChips();
-  updateSelCount();
-  updateSteps();
-  updateSummary();
+  updateChips(); updateSelCount(); updateSteps(); updateSummary();
   tg.HapticFeedback.selectionChanged();
 }
 
 function selectBrand(id) {
   state.brandId = id;
   state.models.clear();
-
-  /* Update brand trigger label */
-  document.getElementById("brand-input").value = CATEGORIES[state.categoryId].brands[id].label;
-
-  /* Highlight selected in brand list */
+  document.getElementById("brand-display").value = CATEGORIES[state.categoryId].brands[id].label;
   document.querySelectorAll("#brand-list .dropdown-option").forEach(opt => {
     opt.classList.toggle("selected", opt.dataset.id === id);
   });
-
-  closeDropdown("brand");
+  closeBrand();
   renderModels();
-  updateChips();
-  updateSelCount();
-  updateSteps();
-  updateSummary();
+  updateChips(); updateSelCount(); updateSteps(); updateSummary();
   tg.HapticFeedback.selectionChanged();
 }
 
-function toggleModel(name, optEl) {
+function toggleModelItem(name, optEl) {
   const err = document.getElementById("model-error");
-
   if (state.models.has(name)) {
     state.models.delete(name);
     optEl.classList.remove("selected");
@@ -811,29 +651,20 @@ function toggleModel(name, optEl) {
     }
     state.models.add(name);
     optEl.classList.add("selected");
-    /* Автоматично закрити список коли ліміт досягнуто */
-    if (state.models.size >= FREE_LIMIT) {
-      setTimeout(() => closeDropdown("model"), 250);
-    }
   }
   err.classList.remove("show");
-  updateChips();
-  updateSelCount();
-  updateSummary();
-  updateSteps();
+  updateModelDisplay();
+  updateChips(); updateSelCount(); updateSummary(); updateSteps();
   tg.HapticFeedback.selectionChanged();
 }
 
 function removeModel(name) {
   state.models.delete(name);
-  /* Update checkbox in dropdown if open */
   document.querySelectorAll("#model-list .dropdown-option").forEach(opt => {
     if (opt.dataset.model === name) opt.classList.remove("selected");
   });
-  updateChips();
-  updateSelCount();
-  updateSummary();
-  updateSteps();
+  updateModelDisplay();
+  updateChips(); updateSelCount(); updateSummary(); updateSteps();
   tg.HapticFeedback.selectionChanged();
 }
 
@@ -856,26 +687,22 @@ function updateSelCount() {
   const countEl = document.getElementById("sel-count");
   countEl.textContent = n ? `· вибрано ${n}` : "";
   countEl.style.cssText = "color:#b490ff;font-size:13px;text-transform:none;letter-spacing:0;font-weight:700;";
-
   const lim = document.getElementById("limit-badge");
   const txt = document.getElementById("limit-text");
   if (n === 0) {
-    lim.className = "limit-badge ok";
-    txt.textContent = `Виберіть до ${FREE_LIMIT} моделей (безкоштовний план)`;
+    lim.className = "limit-badge ok"; txt.textContent = `Виберіть до ${FREE_LIMIT} моделей (безкоштовний план)`;
   } else if (n < FREE_LIMIT) {
-    lim.className = "limit-badge ok";
-    txt.textContent = `✅ Вибрано ${n} з ${FREE_LIMIT} — можна ще ${FREE_LIMIT - n}`;
+    lim.className = "limit-badge ok"; txt.textContent = `✅ Вибрано ${n} з ${FREE_LIMIT} — можна ще ${FREE_LIMIT - n}`;
   } else {
-    lim.className = "limit-badge bad";
-    txt.textContent = `🔒 Ліміт ${FREE_LIMIT} моделей. Більше — у Premium`;
+    lim.className = "limit-badge bad"; txt.textContent = `🔒 Ліміт ${FREE_LIMIT} моделей. Більше — у Premium`;
   }
 }
 
 function updateSteps() {
-  const step = state.models.size > 0 ? 4 : state.brandId ? 3 : state.categoryId ? 2 : 1;
+  const step = state.models.size > 0 ? 4 : state.brandId ? 3 : 2;
   for (let i = 1; i <= 4; i++) {
-    const d = document.getElementById(`s${i}`);
-    d.className = "step-dot" + (i < step ? " done" : i === step ? " active" : "");
+    document.getElementById(`s${i}`).className =
+      "step-dot" + (i < step ? " done" : i === step ? " active" : "");
   }
 }
 
@@ -886,97 +713,64 @@ function updateSummary() {
   const pMin = document.getElementById("price-min").value || 0;
   const pMax = document.getElementById("price-max").value || 999999;
   const h = state.timeWindow;
-  const timeStr = h === 1 ? "1 год." : `${h} год.`;
-  const sub = h <= 3 ? "тільки нові" : h <= 8 ? "оптимально" : "широке охоплення";
+  const sub = h <= 2 ? "тільки нові" : h <= 6 ? "оптимально" : "широке охоплення";
   card.classList.add("show");
   card.innerHTML = `
     <b>${brandLabel}</b><br>
     ${[...state.models].map(m => `&nbsp;·&nbsp;${m}`).join("<br>")}<br><br>
     💰 <b>${Number(pMin).toLocaleString("uk")} – ${Number(pMax).toLocaleString("uk")} грн</b><br>
-    🕒 Свіжість: <b>${timeStr}</b> · ${sub}
+    🕒 Свіжість: <b>${h} год.</b> · ${sub}
   `;
 }
 
 document.getElementById("price-min").addEventListener("input", updateSummary);
 document.getElementById("price-max").addEventListener("input", updateSummary);
 
-/* ══════════════════════════════════════════
-   FRESHNESS SLIDER (1–24, крок 1 год)
-══════════════════════════════════════════ */
+/* ── Slider ── */
 function onSlider(v) {
   const h = parseInt(v);
   state.timeWindow = h;
-
-  const label = h === 1 ? "🕒 1 год." : `🕒 ${h} год.`;
-  const sub = h <= 2 ? "тільки нові" : h <= 6 ? "оптимально" : h <= 12 ? "ширше охоплення" : "максимальне охоплення";
-
-  document.getElementById("fresh-display").textContent = label;
-  document.getElementById("fresh-sub").textContent = sub;
-
-  /* gradient fill track */
+  document.getElementById("fresh-display").textContent = `🕒 ${h} год.`;
+  document.getElementById("fresh-sub").textContent =
+    h <= 2 ? "тільки нові" : h <= 6 ? "оптимально" : h <= 12 ? "ширше охоплення" : "максимальне охоплення";
   const pct = ((h - 1) / 23) * 100;
   document.getElementById("fresh-slider").style.background =
     `linear-gradient(90deg, #7c5cfc ${pct}%, rgba(124,92,252,0.2) ${pct}%)`;
-
   updateSummary();
 }
 
-/* ══════════════════════════════════════════
-   LAUNCH
-══════════════════════════════════════════ */
+/* ── Launch ── */
 function launch() {
   document.getElementById("price-error").classList.remove("show");
-  if (!state.brandId) {
-    tg.HapticFeedback.notificationOccurred("error");
-    tg.showAlert("Спочатку оберіть бренд.");
-    return;
-  }
-  if (state.models.size === 0) {
-    tg.HapticFeedback.notificationOccurred("error");
-    tg.showAlert("Виберіть хоча б одну модель.");
-    return;
-  }
+  if (!state.brandId) { tg.showAlert("Спочатку оберіть бренд."); return; }
+  if (state.models.size === 0) { tg.showAlert("Виберіть хоча б одну модель."); return; }
   const pMin = parseInt(document.getElementById("price-min").value) || 0;
   const pMax = parseInt(document.getElementById("price-max").value) || 999999;
-  if (pMax <= pMin) {
-    document.getElementById("price-error").classList.add("show");
-    tg.HapticFeedback.notificationOccurred("error");
-    return;
-  }
-
+  if (pMax <= pMin) { document.getElementById("price-error").classList.add("show"); return; }
   const btn = document.getElementById("launch-btn");
-  const spinner = document.getElementById("spinner");
-  const btnTxt = document.getElementById("btn-text");
   btn.disabled = true;
-  spinner.style.display = "block";
-  btnTxt.textContent = "Запуск аналізу...";
-
+  document.getElementById("spinner").style.display = "block";
+  document.getElementById("btn-text").textContent = "Запуск аналізу...";
   const payload = {
-    category_id: state.categoryId,
-    brand_id: state.brandId,
-    models: [...state.models],
-    price_min: pMin,
-    price_max: pMax,
-    time_window: state.timeWindow * 60  /* хвилини для backend */
+    category_id: state.categoryId, brand_id: state.brandId,
+    models: [...state.models], price_min: pMin, price_max: pMax,
+    time_window: state.timeWindow * 60
   };
-
   try {
     tg.HapticFeedback.notificationOccurred("success");
     tg.sendData(JSON.stringify(payload));
-  } catch (e) {
+  } catch(e) {
     btn.disabled = false;
-    spinner.style.display = "none";
-    btnTxt.textContent = "🚀\u00a0\u00a0Активувати радар";
+    document.getElementById("spinner").style.display = "none";
+    document.getElementById("btn-text").textContent = "🚀\u00a0\u00a0Активувати радар";
     tg.showAlert("Помилка відправки. Спробуйте ще раз.");
   }
 }
 
-/* ══════════════════════════════════════════
-   INIT
-══════════════════════════════════════════ */
+/* ── Init ── */
 renderBrands();
 updateSteps();
-onSlider(3); /* default: 3 год */
+onSlider(3);
 </script>
 </body>
 </html>
